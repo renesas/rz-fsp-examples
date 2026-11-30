@@ -8,8 +8,6 @@ FSP Configuration
     package_pins: 361
     
   RZA3UL
-    series: 2
-    
   RZA3UL Family
     
   RZ/A FSP Common
@@ -912,7 +910,7 @@ FSP Configuration
       P18_3 C20 - - - - Disabled - - "Display: DISP_DATA23; IRQ: IRQ5; RSPI0: RSPI0_MOSI; SCI0: SCI0_CTS#_RTS#; SCI0: SCI0_TXD; SCIF3: SCIF3_TXD; SCIF4: SCIF4_SCK" - None - - 
       P18_4 B22 GPIO - Middle - "Output mode (High & Into Input)" - - "ADC: ADC_TRG; IRQ: IRQ6; RSPI0: RSPI0_MISO; SCI0: SCI0_RXD; SCI1: SCI1_TXD; SCIF4: SCIF4_RXD; USB1: USB1_VBUSEN" - IO - - 
       P18_5 A21 - - - - Disabled - - "IRQ: IRQ7; RSPI0: RSPI0_SSL; SCI0: SCI0_CTS#_RTS#; SCI1: SCI1_RXD; SCIF4: SCIF4_TXD; USB1: USB1_OVRCUR" - None - - 
-      P1_0 M2 GPIO - - - "Output mode (Low & Not Into Input)" - - "CAN_: CAN_CLK; ETHER0: ET0_TXC_TX_CLK; MTU1: MTIOC1A; RSPI0: RSPI0_CK" - IO - - 
+      P1_0 M2 GPIO - - - "Output mode (High & Into Input)" - - "CAN_: CAN_CLK; ETHER0: ET0_TXC_TX_CLK; MTU1: MTIOC1A; RSPI0: RSPI0_CK" - IO - - 
       P1_1 M1 - - - - Disabled - - "CAN0: CAN0_TX; ETHER0: ET0_TX_CTL_TX_EN; MTU1: MTIOC1B; RSPI0: RSPI0_MOSI" - None - - 
       P1_2 L1 - - - - Disabled - - "CAN0: CAN0_RX; ETHER0: ET0_TXD0; MTU5: MTIC5U; RSPI0: RSPI0_MISO" - None - - 
       P1_3 L2 GPIO - - - "Output mode (High & Into Input)" - - "CAN0: CAN0_TX_DATARATE_EN; ETHER0: ET0_TXD1; MTU5: MTIC5V; RSPI0: RSPI0_SSL" - IO - - 
@@ -1510,15 +1508,15 @@ FSP Configuration
   Module "I/O Port (r_ioport)"
     Parameter Checking: Default (BSP)
     
-  Module "MMU Driver on r_mmu"
+  Module "MMU (r_mmu)"
     Parameter Checking: Default (BSP)
     
-  Module "UART Driver on r_scif_uart"
+  Module "UART (r_scif_uart)"
     Parameter Checking: Default (BSP)
     DMAC Support: Disable
     RS485 Flow (Driver Enable) Control Support: Disable
     
-  Module "External IRQ Driver on r_intc_tint"
+  Module "External IRQ (r_intc_tint)"
     Parameter Checking: Default (BSP)
     
   HAL
@@ -1526,10 +1524,10 @@ FSP Configuration
       Name: g_ioport
       Pin Configuration Name: g_bsp_pin_cfg
       
-    Instance "g_mmu MMU Driver on r_mmu"
+    Instance "g_mmu MMU (r_mmu)"
       Name: g_mmu
       
-    Instance "g_uart0 UART Driver on r_scif_uart"
+    Instance "g_uart0 UART (r_scif_uart)"
       General: Name: g_uart0
       General: Channel: 0
       General: Data Bits: 8bits
@@ -1553,7 +1551,7 @@ FSP Configuration
       Interrupts: Receive Interrupt Priority: 24
       Interrupts: Transmit Data Empty Interrupt Priority: 24
       
-    Instance "g_external_tint External IRQ Driver on r_intc_tint"
+    Instance "g_external_tint External IRQ (r_intc_tint)"
       Name: g_external_tint
       Channel: 24
       TINT Source: P5_1

@@ -1,0 +1,152 @@
+/***********************************************************************************************************************
+* File Name    : readme.txt
+* Description  : Contains general information about Example Project and detailed instructions.
+***********************************************************************************************************************/
+
+1. Project Overview:
+    After debug connection to Evaluation board, this sample program initializes xSPI.
+    Change OctaFlash on the board to OPI-DTR mode.
+    Data is erased(*1), written and read using xSPI's 8D-8D-8D protocol.
+    In the first half, we use Mannual Command mode to read and write data.
+    The second half uses the Write API function and Memory-mapping mode to read and write data.
+
+    *1: ChipErase is a time-consuming process, so it is commented out when the program is provided.
+        How to use Chip Erase
+         (1). Comment out the Sector Erase process.
+         (2). Uncomment the Chip Erase process
+
+2. Software Requirements:
+    Renesas Flexible Software Package (FSP): Version 4.3.0
+    e2 studio: Version 2026-10
+    FSP Smart Configurator: Version 2026-10
+    IAR: Version 9.60.3
+    GCC ARM A-Profile (AArch64 bare-metal): Version 13.2 rel1
+    Terminal Console Application: Tera Term or a similar application
+
+3. Hardware Requirements:
+    - Target board
+      : RZ/N2H Evaluation board
+
+    - Target Core
+      : Cortex-A55 Core0
+
+    - Boot mode
+      : RAM execution
+
+    - Miscellaneous
+      : USB Micro-B cable (for J-Link OB)
+      : IAR I-jet (for debugging in IAR EWARM)
+      : USB Type-C cable supporting power delivery(PD) and 15V/3A DC (for power supply)
+      : AC adapter for USB supporting 15V/3A
+
+4. Hardware Configurations:
+    - The operating mode of the RZ/N2H
+      DSW3.1   : ON
+      DSW3.2   : OFF
+      DSW3.3   : ON
+
+    - CPU0 ATCM wait cycle = 1 wait cycle
+      DSW3.4   : OFF
+
+    - Reception of UART data for USB-to-serial conversion
+      DSW9.1   : ON
+      DSW9.2   : OFF
+
+    - Transmission of UART data for USB-to-serial conversion
+      DSW9.3   : ON
+      DSW9.4   : OFF
+
+5. Hardware Connections:
+    (1) Connect the CN26 port on evaluation board to the PC using USB Micro-B cable for debugging.
+    (2) Connect the CN27 port on evaluation board to the PC using USB Mini-B cable for serial terminal
+        communication (Tera Term).
+    (3) Connect the CN13 port on evaluation board to a power source using a USB Type-C cable for board
+        power supply.
+    (4) Slide SW1 "POWER_SW" from OFF to ON side to turn on the power supply for evaluation board.
+
+6. Verifying Operations:
+    1. Start the debugging and sample program as hal_entry().
+
+    2. R_XSPI_OSPI_Open() initializes xSPI as a 1S-1S-1S protocol operation.
+
+    3. ospi_set_DTR_OPI_Mode_enable() sets OctaFlash's Dummy cycle to 10 and changes the operating mode to OPI-DTR mode.
+       At the same time, change xSPI to 8D-8D-8D protocol operation.
+
+    4. R_XSPI_OSPI_Erase() performs sector (/ chip) erase processing and deletes the data written to OctaFlash.
+
+    5. After issuing the WriteEnable command ("06F9h"), R_XSPI_OSPI_DirectTransfer() issues the Page Program (PP)
+        command ("12EDh") and writes the data "0x1114" to the OctaFlash address "0x00001114".
+
+    6. R_XSPI_OSPI_DirectTransfer() issues the OCTA DTR Read Mode (8DTRD) command ("EE11h") and reads the data from the
+       OctaFlash address "0x00001114".
+
+    7. Compare the data written in (step 5) with the data read in (step 6).
+
+    8. Compare the data written in (step 5) with the data read in Memory-mapping mode.
+
+    9. R_XSPI_OSPI_Write() writes 8 bytes of data from the OctaFlash address "0x00001000".
+
+    10. Compare the data written in (step 8) with the data read in Memory-mapping mode.
+
+    Note: After step 4., Chip erase command can be used (The default is commented out).
+          It takes about 3 minutes for erasing.
+
+    - EWARM environment
+
+    1. Connect ICE and start EWARM.
+
+    2. Select [File]-[Open Workspace] from the EWARM menu,
+       and open "xspi_ospi_rzn2h_evk_ca55_0_ep.eww" in the project folder.
+
+    3. Start the Smart Configurator from [Tools].
+      - The Smart Configurator must be registered in advance under [Tools]-[Configure Tools].
+
+        Menu Text          : "FSP Smart Configurator"
+        Command            : "$RASC_EXE_PATH$"
+        Argument           : "--compiler IAR configuration.xml"
+        Initial Directory  : "$PROJ_DIR$"
+
+      - Specify the absolute installation path of [rase.exe] in "RASC_EXE_PATH" in [buildinfo.ipcf].
+
+    4. Select [Project]-[Rebuild All] from the EWARM menu.
+
+    5. Select [Project]-[Download and Debug] from the EWARM menu.
+
+    6. Select [Debug]-[Go] from the EWARM menu to run the program.
+
+    - e²studio environment
+
+    1. Connect ICE and start e²studio.
+
+    2. Import the sample project.
+      - Select "File" -> "Import" -> General "Existing Projects into Workspace" from e²studio toolbar.
+      - Check the "select root directory" and select xspi_ospi_rzn2h_evk_ca55_0_ep and push "Finish".
+
+    3. Generate the code in the Smart Configurator.
+       Click "Generate Project Content" under "configuration.xml".
+
+    4. Right click the "xspi_ospi_rzn2h_evk_ca55_0_ep" node and select [Build Project] to build the project.
+
+    5. Right click the "xspi_ospi_rzn2h_evk_ca55_0_ep" node in the [Project Explorer] view
+       and select the [Debug As] → [Renesas GDB Hardware Debugging] menu.
+
+    6. Click "Yes" in the "Proceed with launch?" window.
+
+    7. Click "Switch" in the "Confirm Perspective Switch" window.
+
+    8. The program will break at "system_init();"in startup_core.c of "xspi_ospi_rzn2h_evk_ca55_0_ep".
+       Press the "Resume" button.
+
+    9. The program will break at "hal_entry();"in main.c of "xspi_ospi_rzn2h_evk_ca55_0_ep".
+       Press the "Resume" button.
+
+Note:
+1. Set the configuration of Terminal Emulator (Tera Term) as follows:
+   Port: is COM port provided by the RZ board.
+   Speed: 115200 bps
+   Data: 8 bit
+   Parity: none
+   Stop bits: 1 bit
+   Flow control: none
+
+2. Since this sample program executes RAM, it is prohibited to press the "Reset" button during debugging.

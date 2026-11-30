@@ -83,9 +83,9 @@ SECTIONS
 
         KEEP(*(.int_handler))
 
-        ./rz_gen/*.o(.text*)
-        ./rz/fsp/*.o(.text*)
-        ./rz/board/*.o(.text*)
+        ./rz_gen/*.*(.text*)
+        ./rz/fsp/*.*(.text*)
+        ./rz/board/*.*(.text*)
 
         KEEP(*(.init))
         KEEP(*(.fini))
@@ -137,13 +137,13 @@ SECTIONS
 
         *(vtable)
         KEEP(*(.application_vectors))
-        ./rz_gen/*.o(.data*)
-        ./rz/fsp/*.o(.data*)
-        ./rz/board/*.o(.data*)
+        ./rz_gen/*.*(.data*)
+        ./rz/fsp/*.*(.data*)
+        ./rz/board/*.*(.data*)
 
-        ./rz_gen/*.o(.rodata*)
-        ./rz/fsp/*.o(.rodata*)
-        ./rz/board/*.o(.rodata*)
+        ./rz_gen/*.*(.rodata*)
+        ./rz/fsp/*.*(.rodata*)
+        ./rz/board/*.*(.rodata*)
         _erodata = .;
 
         . = ALIGN(0x04);
@@ -234,9 +234,9 @@ SECTIONS
         . = ALIGN(0x04);
         __bss_start__ = .;
         _bss = .;
-        ./rz_gen/*.o (.bss*)
-        ./rz/fsp/*.o (.bss*)
-        ./rz/board/*.o (.bss*)
+        ./rz_gen/*.* (.bss*)
+        ./rz/fsp/*.* (.bss*)
+        ./rz/board/*.* (.bss*)
         *(COMMON)
         . = ALIGN(0x04);
         __bss_end__ = .;
@@ -247,7 +247,7 @@ SECTIONS
     {
         . = ALIGN ( 0x04 ) ;
         _sdram_load_start = .;
-        ./rz/linaro/*.o(.data*)
+        ./rz/linaro/*.*(.data*)
         . = ALIGN(0x04);
         _sdram_load_end = .;
     } > DDR_SDRAM_CACHE

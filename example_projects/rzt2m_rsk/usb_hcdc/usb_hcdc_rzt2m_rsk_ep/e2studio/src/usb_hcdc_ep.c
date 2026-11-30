@@ -13,6 +13,7 @@
 #include "r_usb_hcdc_api.h"
 #include "r_usb_typedef.h"
 #include "r_usb_hcdc.h"
+#include "r_usb_hcdc_driver.h"
 #include "usb_hcdc_ep.h"
 #include "common_utils.h"
 

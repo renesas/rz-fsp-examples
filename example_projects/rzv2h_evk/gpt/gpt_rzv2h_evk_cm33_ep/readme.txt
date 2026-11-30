@@ -14,10 +14,10 @@
     Any failure will also be displayed on JlinkRTTViewer.
 
 2. Software Requirements:
-    Renesas Flexible Software Package (FSP): Version 4.2.0
-    e2 studio: Version 2026-07
+    Renesas Flexible Software Package (FSP): Version 4.3.0
+    e2 studio: Version 2026-10
     GCC ARM Embedded Toolchain: Version 13.3.1.arm-13-24
-    SEGGER J-Link RTT Viewer: Version 9.44
+    SEGGER J-Link RTT Viewer: Version 9.70
 
 3. Hardware Requirements:
     RZ supported boards: RZ/V2H-EVK.
@@ -72,6 +72,6 @@ Note:
    RZ/V2H   --      (0 to 21474) ms 
 2. Segger RTT block address may be needed to download and observe EP operation using a hex file with RTT-Viewer.
    RTT Block address for hex file committed in repository are as follows:
-   a. e2studio: 0x0800ad30
+   a. e2studio: 0x0800b128
 3. If an EP is modified, compiled, and downloaded please find the block address (for the variable in RAM called
    _SEGGER_RTT) in .map file generated in the build configuration folder (Debug/Release).

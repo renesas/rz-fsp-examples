@@ -9,7 +9,7 @@
     <option key="#DeviceCommand#" value="R9A07G063U02GBG"/>
     <option key="#RTOS#" value="_none"/>
     <option key="#pinconfiguration#" value="R9A07G063U02GBG.pincfg"/>
-    <option key="#FSPVersion#" value="4.2.0"/>
+    <option key="#FSPVersion#" value="4.3.0"/>
     <option key="#ConfigurationFragments#" value="Renesas##BSP##Board##rza3ul_smarc_qspi##|Renesas##BSP##Board##rza3ul_smarc_octal_xip##|Renesas##BSP##Board##rza3ul_smarc_qspi_xip##"/>
     <option key="#SELECTED_TOOLCHAIN#" value="gcc-arm-a-profile-aarch64"/>
     <option key="#ToolchainVersion#" value="13.2.1.arm-13-7"/>
@@ -22,20 +22,25 @@
       <property id="config.bsp.package_style" value="config.bsp.package_style.value"/>
       <property id="config.bsp.package_pins" value="config.bsp.package_pins.value"/>
     </config>
-    <config id="config.bsp.rza3ul">
-      <property id="config.bsp.series" value="config.bsp.series.value"/>
-    </config>
     <config id="config.bsp.rza3ul.fsp">
+      <property id="config.bsp.fsp.mcu.adc_c.min_adc.sampling_time" value="6"/>
+      <property id="config.bsp.fsp.mcu.adc_c.max_adc.sampling_time" value="2800"/>
       <property id="config.bsp.fsp.mcu.canfd.max_data_rate_hz" value="4"/>
       <property id="config.bsp.fsp.mcu.canfd.min_nominal_timeseg1" value="4"/>
       <property id="config.bsp.fsp.mcu.canfd.max_nominal_timeseg1" value="128"/>
       <property id="config.bsp.fsp.mcu.canfd.max_nominal_timeseg2" value="32"/>
+      <property id="config.bsp.fsp.mcu.canfd.min_nominal_sync_jump_width" value="1"/>
       <property id="config.bsp.fsp.mcu.canfd.max_nominal_sync_jump_width" value="32"/>
       <property id="config.bsp.fsp.mcu.canfd.max_data_prescaler" value="256"/>
       <property id="config.bsp.fsp.mcu.canfd.max_data_timeseg1" value="16"/>
       <property id="config.bsp.fsp.mcu.canfd.max_data_timeseg2" value="8"/>
       <property id="config.bsp.fsp.mcu.canfd.max_data_sync_jump_width" value="8"/>
+      <property id="config.bsp.fsp.mcu.canfd.max_rxmb_number" value="32"/>
+      <property id="config.bsp.fsp.mcu.canfd.afl_rules" value="128"/>
+      <property id="config.bsp.fsp.mcu.canfd.afl_rules_each_chnl" value="64"/>
       <property id="config.bsp.fsp.mcu.sci_uart.max_baud" value="12500000"/>
+      <property id="config.bsp.fsp.mcu.scif_uart.max_baud" value="12500000"/>
+      <property id="config.bsp.fsp.mcu.canfd.buffer_ram" value="3584"/>
       <property id="config.bsp.fsp.mcu.spi.max_bitrate" value="25000000"/>
     </config>
     <config id="config.bsp.rza">
@@ -131,53 +136,53 @@
     <node id="board.clock.hpclk.display" option="board.clock.hpclk.display.value"/>
   </raClockConfiguration>
   <raComponentSelection>
-    <component apiversion="" class="BSP" condition="" group="rza3ul" subgroup="device" variant="R9A07G063U02GBG" vendor="Renesas" version="4.2.0">
+    <component apiversion="" class="BSP" condition="" group="rza3ul" subgroup="device" variant="R9A07G063U02GBG" vendor="Renesas" version="4.3.0">
       <description>Board support package for R9A07G063U02GBG</description>
-      <originalPack>Renesas.RZA_mcu_rza3ul.4.2.0.pack</originalPack>
+      <originalPack>Renesas.RZA_mcu_rza3ul.4.3.0.pack</originalPack>
     </component>
-    <component apiversion="" class="BSP" condition="" group="rza3ul" subgroup="device" variant="" vendor="Renesas" version="4.2.0">
+    <component apiversion="" class="BSP" condition="" group="rza3ul" subgroup="device" variant="" vendor="Renesas" version="4.3.0">
       <description>Board support package for RZA3UL</description>
-      <originalPack>Renesas.RZA_mcu_rza3ul.4.2.0.pack</originalPack>
+      <originalPack>Renesas.RZA_mcu_rza3ul.4.3.0.pack</originalPack>
     </component>
-    <component apiversion="" class="BSP" condition="" group="rza3ul" subgroup="fsp" variant="" vendor="Renesas" version="4.2.0">
+    <component apiversion="" class="BSP" condition="" group="rza3ul" subgroup="fsp" variant="" vendor="Renesas" version="4.3.0">
       <description>Board support package for RZ/A3UL (RZ/A3UL) - FSP Data</description>
-      <originalPack>Renesas.RZA_mcu_rza3ul.4.2.0.pack</originalPack>
+      <originalPack>Renesas.RZA_mcu_rza3ul.4.3.0.pack</originalPack>
     </component>
-    <component apiversion="" class="Common" condition="" group="rza" subgroup="fsp_common" variant="" vendor="Renesas" version="4.2.0">
+    <component apiversion="" class="Common" condition="" group="rza" subgroup="fsp_common" variant="" vendor="Renesas" version="4.3.0">
       <description>Board Support Package Common Files</description>
-      <originalPack>Renesas.RZA.4.2.0.pack</originalPack>
+      <originalPack>Renesas.RZA.4.3.0.pack</originalPack>
     </component>
-    <component apiversion="" class="HAL Drivers" condition="" group="rza" subgroup="r_dmac" variant="" vendor="Renesas" version="4.2.0">
+    <component apiversion="" class="HAL Drivers" condition="" group="rza" subgroup="r_dmac" variant="" vendor="Renesas" version="4.3.0">
       <description>Direct Memory Access Controller</description>
-      <originalPack>Renesas.RZA.4.2.0.pack</originalPack>
+      <originalPack>Renesas.RZA.4.3.0.pack</originalPack>
     </component>
-    <component apiversion="" class="HAL Drivers" condition="" group="rza" subgroup="r_ioport" variant="" vendor="Renesas" version="4.2.0">
+    <component apiversion="" class="HAL Drivers" condition="" group="rza" subgroup="r_ioport" variant="" vendor="Renesas" version="4.3.0">
       <description>I/O Port</description>
-      <originalPack>Renesas.RZA.4.2.0.pack</originalPack>
+      <originalPack>Renesas.RZA.4.3.0.pack</originalPack>
     </component>
-    <component apiversion="" class="HAL Drivers" condition="" group="rza" subgroup="r_mmu" variant="" vendor="Renesas" version="4.2.0">
+    <component apiversion="" class="HAL Drivers" condition="" group="rza" subgroup="r_mmu" variant="" vendor="Renesas" version="4.3.0">
       <description>Memory Management Unit</description>
-      <originalPack>Renesas.RZA.4.2.0.pack</originalPack>
+      <originalPack>Renesas.RZA.4.3.0.pack</originalPack>
     </component>
-    <component apiversion="" class="HAL Drivers" condition="" group="rza" subgroup="r_riic_slave" variant="" vendor="Renesas" version="4.2.0">
+    <component apiversion="" class="HAL Drivers" condition="" group="rza" subgroup="r_riic_slave" variant="" vendor="Renesas" version="4.3.0">
       <description>I2C Slave Interface</description>
-      <originalPack>Renesas.RZA.4.2.0.pack</originalPack>
+      <originalPack>Renesas.RZA.4.3.0.pack</originalPack>
     </component>
-    <component apiversion="" class="HAL Drivers" condition="" group="rza" subgroup="r_scif_uart" variant="" vendor="Renesas" version="4.2.0">
+    <component apiversion="" class="HAL Drivers" condition="" group="rza" subgroup="r_scif_uart" variant="" vendor="Renesas" version="4.3.0">
       <description>SCIF UART</description>
-      <originalPack>Renesas.RZA.4.2.0.pack</originalPack>
+      <originalPack>Renesas.RZA.4.3.0.pack</originalPack>
     </component>
-    <component apiversion="" class="Common" condition="" group="all" subgroup="fsp_common" variant="" vendor="Renesas" version="4.2.0">
+    <component apiversion="" class="Common" condition="" group="all" subgroup="fsp_common" variant="" vendor="Renesas" version="4.3.0">
       <description>Board Support Package Common Files</description>
-      <originalPack>Renesas.RZ.4.2.0.pack</originalPack>
+      <originalPack>Renesas.RZ.4.3.0.pack</originalPack>
     </component>
-    <component apiversion="" class="Common" condition="" group="rza" subgroup="fsp_common_asm" variant="" vendor="Renesas" version="4.2.0">
+    <component apiversion="" class="Common" condition="" group="rza" subgroup="fsp_common_asm" variant="" vendor="Renesas" version="4.3.0">
       <description>GCC assemble options</description>
-      <originalPack>Renesas.RZA_GCC_ASM.4.2.0.pack</originalPack>
+      <originalPack>Renesas.RZA_GCC_ASM.4.3.0.pack</originalPack>
     </component>
-    <component apiversion="" class="BSP" condition="" group="Board" subgroup="rza3ul_smarc_qspi" variant="" vendor="Renesas" version="4.2.0">
+    <component apiversion="" class="BSP" condition="" group="Board" subgroup="rza3ul_smarc_qspi" variant="" vendor="Renesas" version="4.3.0">
       <description>RZ/A3UL Evaluation Board Kit QSPI Edition (Exec with DDR SDRAM) Board Support Files</description>
-      <originalPack>Renesas.RZA_board_rza3ul_smarc_qspi.4.2.0.pack</originalPack>
+      <originalPack>Renesas.RZA_board_rza3ul_smarc_qspi.4.3.0.pack</originalPack>
     </component>
   </raComponentSelection>
   <raElcConfiguration/>
@@ -238,6 +243,9 @@
       <property id="module.driver.rza.transfer_on_dmac.dest_addr_mode" value="module.driver.rza.transfer_on_dmac.dest_addr_mode.addr_mode_fixed"/>
       <property id="module.driver.rza.transfer_on_dmac.src_addr_mode" value="module.driver.rza.transfer_on_dmac.src_addr_mode.addr_mode_fixed"/>
       <property id="module.driver.rza.transfer_on_dmac.activation_source" value="module.driver.rza.transfer_on_dmac.activation_source.software_trigger"/>
+      <property id="module.driver.rza.transfer_on_dmac.dreq_input_pin" value="module.driver.rza.transfer_on_dmac.dreq_input_pin.not_use_external_input_pin"/>
+      <property id="module.driver.rza.transfer_on_dmac.ack_output_pin" value="module.driver.rza.transfer_on_dmac.ack_output_pin.no_output"/>
+      <property id="module.driver.rza.transfer_on_dmac.tend_output_pin" value="module.driver.rza.transfer_on_dmac.tend_output_pin.no_output"/>
       <property id="module.driver.rza.transfer_on_dmac.request_source" value="module.driver.rza.transfer_on_dmac.request_source.source"/>
       <property id="module.driver.rza.transfer_on_dmac.dmac_mode" value="module.driver.rza.transfer_on_dmac.dmac_mode.register_mode"/>
       <property id="module.driver.rza.transfer_on_dmac.descriptor" value="NULL"/>
@@ -263,6 +271,9 @@
       <property id="module.driver.rza.transfer_on_dmac.dest_addr_mode" value="module.driver.rza.transfer_on_dmac.dest_addr_mode.addr_mode_fixed"/>
       <property id="module.driver.rza.transfer_on_dmac.src_addr_mode" value="module.driver.rza.transfer_on_dmac.src_addr_mode.addr_mode_fixed"/>
       <property id="module.driver.rza.transfer_on_dmac.activation_source" value="module.driver.rza.transfer_on_dmac.activation_source.software_trigger"/>
+      <property id="module.driver.rza.transfer_on_dmac.dreq_input_pin" value="module.driver.rza.transfer_on_dmac.dreq_input_pin.not_use_external_input_pin"/>
+      <property id="module.driver.rza.transfer_on_dmac.ack_output_pin" value="module.driver.rza.transfer_on_dmac.ack_output_pin.no_output"/>
+      <property id="module.driver.rza.transfer_on_dmac.tend_output_pin" value="module.driver.rza.transfer_on_dmac.tend_output_pin.no_output"/>
       <property id="module.driver.rza.transfer_on_dmac.request_source" value="module.driver.rza.transfer_on_dmac.request_source.source"/>
       <property id="module.driver.rza.transfer_on_dmac.dmac_mode" value="module.driver.rza.transfer_on_dmac.dmac_mode.register_mode"/>
       <property id="module.driver.rza.transfer_on_dmac.descriptor" value="NULL"/>
@@ -305,6 +316,16 @@
     </config>
     <config id="config.driver.rza.dmac">
       <property id="config.driver.rza.dmac.param_checking_enable" value="config.driver.rza.dmac.param_checking_enable.bsp"/>
+      <property id="config.driver.rza.dmac.dack0_active_level" value="config.driver.rza.dmac.external_output_signal_active_level.no_output"/>
+      <property id="config.driver.rza.dmac.dack1_active_level" value="config.driver.rza.dmac.external_output_signal_active_level.no_output"/>
+      <property id="config.driver.rza.dmac.dack2_active_level" value="config.driver.rza.dmac.external_output_signal_active_level.no_output"/>
+      <property id="config.driver.rza.dmac.dack3_active_level" value="config.driver.rza.dmac.external_output_signal_active_level.no_output"/>
+      <property id="config.driver.rza.dmac.dack4_active_level" value="config.driver.rza.dmac.external_output_signal_active_level.no_output"/>
+      <property id="config.driver.rza.dmac.tend0_active_level" value="config.driver.rza.dmac.external_output_signal_active_level.no_output"/>
+      <property id="config.driver.rza.dmac.tend1_active_level" value="config.driver.rza.dmac.external_output_signal_active_level.no_output"/>
+      <property id="config.driver.rza.dmac.tend2_active_level" value="config.driver.rza.dmac.external_output_signal_active_level.no_output"/>
+      <property id="config.driver.rza.dmac.tend3_active_level" value="config.driver.rza.dmac.external_output_signal_active_level.no_output"/>
+      <property id="config.driver.rza.dmac.tend4_active_level" value="config.driver.rza.dmac.external_output_signal_active_level.no_output"/>
     </config>
   </raModuleConfiguration>
   <raPinConfiguration>

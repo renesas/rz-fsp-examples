@@ -8,8 +8,6 @@ FSP Configuration
     package_pins: 361
     
   RZA3UL
-    series: 2
-    
   RZA3UL Family
     
   RZ/A FSP Common
@@ -1510,30 +1508,40 @@ FSP Configuration
   Module "I/O Port (r_ioport)"
     Parameter Checking: Default (BSP)
     
-  Module "MMU Driver on r_mmu"
+  Module "MMU (r_mmu)"
     Parameter Checking: Default (BSP)
     
-  Module "UART Driver on r_scif_uart"
+  Module "UART (r_scif_uart)"
     Parameter Checking: Default (BSP)
     DMAC Support: Disable
     RS485 Flow (Driver Enable) Control Support: Disable
     
-  Module "I2C Slave Driver on r_riic_slave"
+  Module "I2C Slave (r_riic_slave)"
     Parameter Checking: Default (BSP)
     DMAC Support: Enabled
     
-  Module "Transfer Driver on r_dmac"
+  Module "Transfer (r_dmac)"
     Parameter Checking: Default (BSP)
+    External Output Signal Active Level: DACK 0 Active Level: No Output
+    External Output Signal Active Level: DACK 1 Active Level: No Output
+    External Output Signal Active Level: DACK 2 Active Level: No Output
+    External Output Signal Active Level: DACK 3 Active Level: No Output
+    External Output Signal Active Level: DACK 4 Active Level: No Output
+    External Output Signal Active Level: TEND 0 Active Level: No Output
+    External Output Signal Active Level: TEND 1 Active Level: No Output
+    External Output Signal Active Level: TEND 2 Active Level: No Output
+    External Output Signal Active Level: TEND 3 Active Level: No Output
+    External Output Signal Active Level: TEND 4 Active Level: No Output
     
   HAL
     Instance "g_ioport I/O Port (r_ioport)"
       Name: g_ioport
       Pin Configuration Name: g_bsp_pin_cfg
       
-    Instance "g_mmu MMU Driver on r_mmu"
+    Instance "g_mmu MMU (r_mmu)"
       Name: g_mmu
       
-    Instance "g_uart0 UART Driver on r_scif_uart"
+    Instance "g_uart0 UART (r_scif_uart)"
       General: Name: g_uart0
       General: Channel: 0
       General: Data Bits: 8bits
@@ -1557,7 +1565,7 @@ FSP Configuration
       Interrupts: Receive Interrupt Priority: 24
       Interrupts: Transmit Data Empty Interrupt Priority: 24
       
-    Instance "g_i2c_slave I2C Slave Driver on r_riic_slave"
+    Instance "g_i2c_slave I2C Slave (r_riic_slave)"
       Name: g_i2c_slave
       Channel: 1
       Rate: Standard
@@ -1571,7 +1579,7 @@ FSP Configuration
       Interrupt Priority Level: Transmit, Receive, and Transmit End: 24
       Interrupt Priority Level: NACK, Start, Stop, Timeout, Arbitration lost: 24
       
-      Instance "g_transfer0 Transfer Driver on r_dmac I2C_INTRIIC_TI1"
+      Instance "g_transfer0 Transfer (r_dmac) I2C_INTRIIC_TI1"
         General: Name: g_transfer0
         General: Channel: 0
         Register Mode: Mode: Normal
@@ -1580,7 +1588,10 @@ FSP Configuration
         Register Mode: Destination Address Mode: Fixed
         Register Mode: Source Address Mode: Incremented
         General: Activation Source: I2C_INTRIIC_TI1
-        Register Mode: DMA Activation Request Source Select: Requested by a transfer source module
+        General: External DREQ Input Pin Select: Not use external DREQ pin
+        General: External DACK Output Pin Select: No Output
+        General: External TEND Output Pin Select: No Output
+        Register Mode: DMA Activation Request Source Select: Requested by a transfer destination module
         General: DMAC Mode: Register Mode
         Link Mode: Descriptor: NULL
         Interrupts: Callback: g_i2c_slave_tx_transfer_callback
@@ -1596,7 +1607,7 @@ FSP Configuration
         Register Mode: Setting 2 Source Address: NULL
         Register Mode: Setting 2 Total Number of Transfer Bytes: 1
         
-      Instance "g_transfer1 Transfer Driver on r_dmac I2C_INTRIIC_RI1"
+      Instance "g_transfer1 Transfer (r_dmac) I2C_INTRIIC_RI1"
         General: Name: g_transfer1
         General: Channel: 1
         Register Mode: Mode: Normal
@@ -1605,6 +1616,9 @@ FSP Configuration
         Register Mode: Destination Address Mode: Incremented
         Register Mode: Source Address Mode: Fixed
         General: Activation Source: I2C_INTRIIC_RI1
+        General: External DREQ Input Pin Select: Not use external DREQ pin
+        General: External DACK Output Pin Select: No Output
+        General: External TEND Output Pin Select: No Output
         Register Mode: DMA Activation Request Source Select: Requested by a transfer source module
         General: DMAC Mode: Register Mode
         Link Mode: Descriptor: NULL

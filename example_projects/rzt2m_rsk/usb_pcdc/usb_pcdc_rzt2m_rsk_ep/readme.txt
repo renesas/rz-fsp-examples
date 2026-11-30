@@ -8,10 +8,10 @@
     This project demonstrates basic serial communication between a host PC and the target board using Tera Term. After launching Tera Term, the user establishes a new serial connection. Once the connection is established, any key pressed on the host PC is transmitted via the USB serial interface to the target device. The corresponding character data is then displayed on RTT Viewer.
 
 2. Software Requirements:
-    Renesas Flexible Software Package (FSP): Version 4.2.0
-    e2 studio: Version 2026-07
+    Renesas Flexible Software Package (FSP): Version 4.3.0
+    e2 studio: Version 2026-10
     GCC ARM Embedded Toolchain: Version 13.3.1.arm-13-24
-    SEGGER J-Link RTT Viewer: Version 9.44
+    SEGGER J-Link RTT Viewer: Version 9.70
     Terminal Console Application: Tera Term or a similar application
 
 3. Hardware Requirements:
