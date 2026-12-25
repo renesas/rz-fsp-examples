@@ -27,7 +27,6 @@
     -   Miscellaneous
         : USB Micro-B cable (for J-Link OB)
         : USB Mini-B cable (for serial communication)
-        : IAR I-jet (for debugging in IAR EWARM)
         : USB Type-C cable supporting power delivery(PD) and 15V/3A DC (for power supply)
         : AC adapter for USB supporting 15V/3A
 
@@ -50,7 +49,9 @@
 
 5. Hardware Connections:
     -   Debugger Connection and Power Supply
-        For connection details, refer to Getting Started with Flexible Software Package (Document No. R01AN6434).
+        Connect the CN26 port on the board to the PC using a USB Micro-B cable for J-Link OB debugging.
+        For power supply and further connection details, refer to Getting Started with Flexible Software Package
+        (Document No. R01AN6434).
     -   Serial Terminal Communication
         Connect the CN27 port on the board to the PC using a USB Mini-B cable for serial terminal communication.
 
@@ -67,7 +68,7 @@
 
             input = 
 
-    4.  To display the entered characters while typing, enable local echo in the terminal.
+    4.  Disable local echo in the terminal (Tera Term: Setup -> Terminal -> Local echo: OFF, New-line Receive: AUTO or LF, Transmit: CR) so each entered string is echoed back once by the MCU after "input = " without overlapping the prompt.
 
     5.  After entering a string and pressing the Enter key, the entered string is echoed back to the terminal.
 
@@ -82,7 +83,7 @@
 
     -   EWARM environment
 
-    1.  Connect ICE and start EWARM.
+    1.  Connect the CN26 port on the board to the PC using a USB Micro-B cable (J-Link OB) and start EWARM.
 
     2.  Select [File]-[Open Workspace] from the EWARM menu,
         and open "sci_uart_dmac_rzn2h_evk_ca55_0_ep.eww" in the project folder.
@@ -97,23 +98,19 @@
 
         -   Specify the absolute installation path of [rasc.exe] in "RASC_EXE_PATH" in [buildinfo.ipcf].
 
-    4.  Select [Project]-[Rebuild All] from the EWARM menu.
+    4.  Generate the code in the Smart Configurator.
 
-    5.  Select [Project]-[Download and Debug] from the EWARM menu.
+    5.  Select [Project]-[Rebuild All] from the EWARM menu.
 
-    6.  Select [Debug]-[Go] from the EWARM menu to run the program.
+    6.  While the board and J-Link OB (CN26) are connected, select [Project]-[Download and Debug]
+        from the EWARM menu.
 
-    Note:
-        To check memory with EWARM, set it as follows.
-        1.  Select [I-jet]-[Memory Configuration] from the EWARM menu.
-        2.  Select [New] under "Used ranges" from the Memory Configuration .
-        3.  Set the "Start address" and "End address" in "Memory range" from Edit Memory Range as follows.
-            Start address : 0x10200000
-            End address : 0x103FFFFF
+    7.  Select [Debug]-[Go] from the EWARM menu to run the program.
+
 
     -   e²studio environment
 
-    1.  Connect ICE and start e²studio.
+    1.  Connect J-Link OB (CN26 USB Micro-B) and start e²studio.
 
     2.  Import the sample project.
         -   Select "File" -> "Import" -> General "Existing Projects into Workspace" from e²studio toolbar.

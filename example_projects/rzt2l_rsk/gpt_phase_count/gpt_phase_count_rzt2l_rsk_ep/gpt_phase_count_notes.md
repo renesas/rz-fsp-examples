@@ -1,111 +1,392 @@
+RZ/T2L Group GPT Phase Count Sample Program
+
 # Introduction
- 
-This example project demonstrates basic functionalities of GPT drive in phase counting mode 1 on RZ/T2L based on Renesas FSP.
-It counts pulses from a two-phase encoder (A phase, B phase) and provides RTT Viewer-based commands to get, set, and reset the count value.
-when user input "g": Retrieves the current count value from the GPT counter.
-when user input "s": Allows the user to set a specific count value. After entering s, the user inputs the desired value.
-when user input "r": Resets the GPT counter value to zero.
-Result and GPT status is displayed on the J-Link RTT Viewer.
 
-Please refer to the Example Project Usage Guide for general information on example projects and [readme.txt](./readme.txt) for specifics of operation.
+This application note uses the general purpose PWM timer (GPT) phase counting mode feature of the
+RZ/T2L.
+This is a sample program that counts the number of pulses of a two-phase encoder (A phase, B phase)
+using the phase counting mode (phase counting mode 1) function.
 
-## Required Resources
-To build and run the GPT example project, the following resources are needed.
+The main functions of the GPT Phase Count Mode (GPT Phase Count) sample program are shown below.
 
-### Hardware
-* RZ supported boards: RZ/T2L-RSK.
-* 1 x RZ board.
-* 1 x USB Type-C cable.
-* 1 x USB Type-A to micro USB cable.
-* 1x MB057GA140 Encoder (Motor).
+-   Command input from the terminal acquires the count value of the two-phase encoder (A phase, B phase)
+    pulse number, sets the count value, and resets the count value
 
-Refer to [readme.txt](./readme.txt) for information on how to connect the hardware.
+**Target Device:** RZ/T2L Group
 
-### Software
-1. Refer to the software required section in Example Project Usage Guide
+When applying the sample program covered in this application note to another microcomputer,
+modify the program according to the specifications for the target microcomputer and conduct
+an extensive evaluation of the modified program.
+
+# 1. Specifications
+
+Table 1-1 lists the peripheral functions to be used and their applications and Figure 1-1 shows the
+operating environment.
+
+Table 1-1 Peripheral Functions and Applications
+
+| Peripheral Function                  | Application                                                                       |
+| ------------------------------------ | --------------------------------------------------------------------------------- |
+| Serial communication interface (SCI) | Used for setting instructions from the terminal. (Get, Set or Reset instructions) |
+| General PWM Timer (GPT)              | Counts the number of pulses of a two-phase encoder (A phase, B phase).            |
+
+## 1.1 RZ/T2L operating environment
+
+Figure 1-1 Operating Environment (RZ/T2L)
+
+![Operating_Environment.png](./images/Operating_Environment.png)
+
+| Function | Connector | Pin            | Signal         | Condition                                                                   |
+| -------- | --------- | -------------- | -------------- | --------------------------------------------------------------------------- |
+| SCI      | CN16      | TXD0(P16_0)    | TXD0_P16_0_JA1 | USB on Renesas Starter Kit+ for RZ/T2L                                      |
+|          |           | RXD0(P16_1)    | RXD0_P16_1_JA1 |                                                                             |
+| GPT      | J22-1     | GTIOC1A(P17_6) | MIK_PWM        | mikroBUS connector and Pmod2-A connector on Renesas Starter Kit+ for RZ/T2L |
+|          | J26-7     | GTIOC1B(P18_1) | IRQ10          |                                                                             |
+
+### 1.1.1 Switch Setting
+
+SW4
+
+| 1   | 2   | 3   | 4   | 5   | 6   | 7   | 8   |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ON  | ON  | OFF | OFF | ON  | ON  | OFF | OFF |
+
+SW5
+
+| 1   | 2   | 3   | 4   | 5   | 6   | 7   | 8   | 9   | 10  |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ON  | OFF | OFF | OFF | OFF | OFF | OFF | OFF | ON  | OFF |
+
+SW6
+
+| 1   | 2   | 3   | 4   | 5   | 6   | 7   | 8   | 9   | 10  |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ON  | OFF | OFF | OFF | OFF | OFF | OFF | ON  | OFF | OFF |
+
+SW7
+
+| 1   | 2   | 3   | 4   | 5   | 6   | 7   | 8   | 9   | 10  |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| OFF | OFF | ON  | ON  | OFF | OFF | ON  | OFF | OFF | OFF |
+
+SW8
+
+| 1   | 2   | 3   | 4   | 5   | 6   | 7   | 8   | 9   | 10  |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ON  | OFF | OFF | ON  | OFF | OFF | OFF | OFF | ON  | OFF |
+
+### 1.1.2 Jumper Setting
+
+Table 1-2 Renesas Starter Kit+ for RZ/T2L jumper setting
+
+| No  | Jumper number | Setting                                |
+| --- | ------------- | -------------------------------------- |
+| 1   | CN17          | Jumper 2-3 short                       |
+| 2   | CN32          | Jumper 1-2 short                       |
+| 3   | CN34          | Jumper 1-2 short                       |
+| 4   | CN35          | Jumper 1-2 short                       |
+| 5   | J9            | Jumper 1-2 short (When using JTAG)     |
+|     |               | Jumper 1-2 open (When using J-Link OB) |
+
+# 2. Operating Environment
+
+The sample program covered in this application note is for the environment below.
+
+Table 2-1 Operating Environment
+
+| Item                               | Description                                                                                                                                                              |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Board                              | Renesas Starter Kit+ for RZ/T2L                                                                                                                                          |
+| MPU                                | RZ/T2L Group(R9A07G074M04GBG)                                                                                                                                            |
+| Motor                              | MB057GA003                                                                                                                                                               |
+| Encoder                            | MB057GA140                                                                                                                                                               |
+| Conversion board                   | RS-485 board                                                                                                                                                             |
+| Operating frequency                | CPU Core0: 800MHz(Arm® Cortex®-R52)                                                                                                                                      |
+| Operating voltage                  | 3.3V/1.8V/1.1V                                                                                                                                                           |
+| Integrated development environment | Manufactured by IAR Systems: Embedded Workbench for ARM 9.60.3 + patch (Smart Configurator + RZ_FSP_Packs_v4.3.0); Manufactured by RENESAS: e²studio_2026-10 with RZ FSP |
+| Emulator                           | Manufactured by IAR Systems: I-jet; Manufactured by SEGGER: J-Link Base Ver.11.0                                                                                         |
+| Flexible Software Package (FSP)    | RZ FSP version 4.3.0                                                                                                                                                     |
+
+# 3. Peripheral Functions
+
+The basics of the operating modes, Serial communication interface (SCI), General PWM Timer (GPT), and
+general I/O ports are described in the RZ/T2L Group User's Manual.
+
+# 4. Hardware
+
+## 4.1 Hardware Configuration
+
+The hardware configuration is shown below.
+
+Figure 4-1 Hardware Configuration (RZ/T2L)
+
+![Hardware_Configuration.png](./images/Hardware_Configuration.png)
+
+## 4.2 Pins
+
+The following table shows the pins and functions.
+
+Table 4-1 Pins and Functions (RZ/T2L)
+
+| Pin name        | I/O    | Function                         |
+| --------------- | ------ | -------------------------------- |
+| TXD0(P16_0)     | Output | Send data to terminal            |
+| RXD0(P16_1)     | Input  | Receive data from terminal       |
+| MIK_PWM (P17_6) | Input  | Two-phase encoder Phase A signal |
+| IRQ10(P18_1)    | Input  | Two-phase encoder Phase B signal |
+
+# 5. Software
+
+## 5.1 Operation Outline
+
+This software uses the serial communication interface (SCI) asynchronous communication to communicate
+with the host PC and RS-232 interface COM port.
+Do one of the following with a command from the terminal software on the host PC.
+
+-   When you enter the "g" command, the count value is obtained.
+-   After entering the "s" command, enter "value" to set the count value.
+-   When you enter the "r" command, the count value is reset to 0.
+
+## 5.2 System Block Diagram
+
+Figure 5-1 shows the software configuration of this sample program.
+
+Figure 5-1 Software Configuration
+
+![Software_Configuration.png](./images/Software_Configuration.png)
+
+## 5.3 Application
+
+### 5.3.1 Constants
+
+Table 5-1 shows the Constants
+
+Table 5-1 Constants
+
+| Constant Name           | Setting Value | Description                                          |
+| ----------------------- | ------------- | ---------------------------------------------------- |
+| `CHARACTER_LENGTH_BYTE` | 20            | Maximum data length of character string (unit: Byte) |
+| `DATA_LENGTH_BYTE`      | 4             | Maximum data length that can be entered (unit: Byte) |
+
+### 5.3.2 Main function
+
+Figure 5-2 shown flowchart of the main function flowchart
+
+Figure 5-2 FLOWCHART (Initialize, Mode select)
+
+![Flowchart_1.png](./images/Flowchart_1.png)
+
+Figure 5-2 FLOWCHART (Set instruction)
+
+![Flowchart_2.png](./images/Flowchart_2.png)
+
+## 5.4 FSP driver functions
+
+### 5.4.1 SCI module functions
+
+Table 5-3 lists the functions to be used.
+Please refer to "RZ Flexible Software Package Documentation" for the function details.
+
+Table 5-3 Functions
+
+| Function                   | Description                                       |
+| -------------------------- | ------------------------------------------------- |
+| `R_SCI_UART_Open`          | SCI_UART open function                            |
+| `R_SCI_UART_Close`         | SCI_UART close function                           |
+| `R_SCI_UART_Read`          | Read from UART device                             |
+| `R_SCI_UART_Write`         | Write to UART device                              |
+| `R_SCI_UART_CallbackSet`   | User callback function                            |
+| `R_SCI_UART_BaudSet`       | Update SCI_UART baud rate                         |
+| `R_SCI_UART_InfoGet`       | Provides driver information                       |
+| `R_SCI_UART_Abort`         | Provides an API to abort an in-progress transfer  |
+| `R_SCI_UART_ReadStop`      | Provides an API to abort a read in progress       |
+| `R_SCI_UART_BaudCalculate` | Calculate the set value of the baud rate register |
+
+### 5.4.2 GPT Phase Count module functions
+
+Table 5-4 lists the functions to be used
+Please refer to "RZ Flexible Software Package Documentation" for the function details.
+
+Table 5-4 Functions
+
+| Function                | Description                                                      |
+| ----------------------- | ---------------------------------------------------------------- |
+| `R_GPT_Open`            | GPT module open function                                         |
+| `R_GPT_Stop`            | Stop the GPT module                                              |
+| `R_GPT_Start`           | Start the GPT module                                             |
+| `R_GPT_Reset`           | Reset the GPT Phase Count timer                                  |
+| `R_GPT_Enable`          | Enables external event triggers.                                 |
+| `R_GPT_Disable`         | Disables external event triggers.                                |
+| `R_GPT_PeriodSet`       | Sets period value provided.                                      |
+| `R_GPT_DutyCycleSet`    | Sets duty cycle on requested pin.                                |
+| `R_GPT_CompareMatchSet` | Sets the value of the compare match function                     |
+| `R_GPT_InfoGet`         | Get information such as GPT timer cycle settings.                |
+| `R_GPT_StatusGet`       | Get the status of GPT timer such as timer count value.           |
+| `R_GPT_CounterSet`      | Sets the GPT Phase Count timer counter value                     |
+| `R_GPT_OutputEnable`    | Enable output for GTIOCA and/or GTIOCB.                          |
+| `R_GPT_OutputDisable`   | Disable output for GTIOCA and/or GTIOCB.                         |
+| `R_GPT_AdcTriggerSet`   | Sets the compare match value for the A/D converter start request |
+| `R_GPT_CallbackSet`     | User callback function                                           |
+| `R_GPT_Close`           | GPT module close function                                        |
+
+# 6. How the sample application works
+
+## 6.1 How the EWARM version works
+
+Build the sample program and load it into RAM using IAR Embedded Workbench.
+
+Note: Please install FSP Smart Configurator in advance.
+Please search r01an6434 (documentation number) on www.renesas.com/contact/
+
+1.  Open a sample project.
+2.  Open "FSP Smart Configurator".
+    Note: Smart Configurator must be registered in advance in [Tools] - [Configure Tools…].
+    [Tools] - [Configure Tools…] select [New] and enter the following:
+    -   Menu Text: `FSP Smart Configurator`
+    -   Command: `$RASC_EXE_PATH$`
+    -   Argument: `--compiler IAR configuration.xml`
+    -   Initial Directory: `$PROJ_DIR$`
+    -   Specify the absolute installation path of [rasc.exe] in `RASC_EXE_PATH` in [buildinfo.ipcf].
+3.  Click "Generate Project Content" to generate the code.
+4.  Select "Rebuild All" from the "Project" menu to rebuild the project.
+5.  Press the "RESET" switch on the RSK board.
+6.  After connecting the board and I-jet, select "Download and Debug" from the "Project" menu.
+7.  Select "Go" from the "Debug" menu to run the program.
+
+## 6.2 How the GCC version works
+
+Build the sample program and load it into RAM using Renesas Electronics e²studio.
+
+Note: Please install e²studio and apply FSP_Packs in advance.
+Please search r01an6434 (documentation number) on www.renesas.com/contact/.
+
+1.  Import the sample project. After launching e2 studio, select [File] - [Import] - [Existing Projects into Workspace]. 
+    Check [Select root directory:], select `gpt_phase_count_rzt2l_rsk_ep`, then select [Finish].
+2.  Open "configuration.xml" of the project.
+3.  Click "Generate Project Content" to generate the code.
+4.  Select your project and run the build.
+5.  Press the "RESET" switch on the RSK board.
+6.  After connecting the board and J-Link, start debugging by following the steps below.
+    I.  Select "Debug Configurations..." from the "Run" menu.
+    II. In the [Renesas GDB Hardware Debugging] - [gpt_phase_count_rzt2l_rsk_ep Debug_Flat] item, press [Debug].
+    III. The dialog will be displayed. Please switch to the debug screen.
+7.  Debugging starts when you press the "Resume" button, and the program is interrupted at "main();" in main.c. 
+    Press the "Resume" button again to run the program.
+
+## 6.3 How the sample application works
+
+This sample program will communicate with a PC, so the preparations for its execution will be explained.
+
+1.  Start the terminal software on the host PC and set the serial port as follows.
+    (When using COM7 with Tera Term)
+
+Figure 6-14 Serial port settings
+
+![Serial_port_settings.png](./images/Serial_port_settings.png)
 
 
-## Related Collateral References
-The following documents can be referred to for enhancing your understanding of 
-the operation of this example project:
-- [FSP User Manual on GitHub](https://renesas.github.io/rz-fsp/)
+### 6.3.1 Operation
 
+When the sample program is executed and communication becomes possible, the sample program menu
+will be displayed on the terminal software.
+Note: Enter commands in lower case only
 
-# Project Notes
+#### 6.3.1.1 Count Get operation
 
-## System Level Block Diagram
-![Block_Diagram](images/Block_Diagram.png "GPT phase count Block Diagram")
+In the state of Figure 6-15 input "g" and press Enter to read the GPT counter value.
 
-## FSP Modules Used
-List of important modules that are used in this example project. Refer to the FSP User Manual for further details on each module listed below.
+Figure 6-15 Display of terminal software after running the sample program
 
-|    Module Name   |                               Usage                                  | Searchable Keyword  |
-|------------------|----------------------------------------------------------------------|---------------------|
-|General PWM Timer | Driver to counts pulses from a two-phase encoder (A phase, B phase)  |         gpt         |
+![Display_of_terminal_software.png](./images/Display_of_terminal_software.png)
 
-The table below lists the FSP provided API used at the application layer by this example project.
+Figure 6-16 Count Get mode input example
 
-|      API Name     |                                    Usage                                       |
-|-------------------|--------------------------------------------------------------------------------|
-| R_GPT_Open        | This API is used to initialize the GPT driver                                  |
-| R_GPT_Start       | This API is used to start the timer to count two-phase encoder                 |
-| R_GPT_StatusGet   | This API is used to get current timer status and store it in provided pointer  |
-| R_GPT_Stop        | This API is used to stop timer                                                |
-| R_GPT_CounterSet  | This API is used to set value for the timer counter                            |
-| R_GPT_Reset       | This API is used to reset the counter value to 0                              |
+![Count_Get_mode.png](./images/Count_Get_mode.png)
 
+#### 6.3.1.2 Count Set operation
 
-## Verifying operation
-1. Import, generate and build gpt_phase_count EP in e2studio.
-   Before running the example project, make sure hardware connections are done.
-2. Download GPT EP to one Renesas RZ MPU Evaluation kit and run the project.
-3. Now open J-Link RTT Viewer and connect to RZ MPU board.
-4. User can perform Menu option operations and check corresponding results J-Link RTT Viewer.
-5. Verify phase count direction by rotating the encoder shaft:
-   - Input `r` to reset the counter to 0.
-   - Input `g` and confirm the current count value is `0`.
-   - Rotate the encoder shaft clockwise, then input `g`.
-     The count value should increase (become positive).
-   - From the current position, rotate the encoder shaft counter-clockwise, then input `g`.
-     The count value should decrease. It may remain positive if the rotation does not pass the zero reference.
-   - To observe a negative value, either:
-     - Keep rotating counter-clockwise until the count passes below 0, or
-     - Input `r` at the current position (set a new zero reference) and then rotate counter-clockwise; the next `g` should show a negative count.
+In the state of Figure 6-15 input "s" and press Enter to transition to setting mode. In setting mode,
+enter the set counter value as shown in the figure below.
 
-   The images below showcase the GPT output on J-Link RTT Viewer:
+Note : If you enter 9 or more characters for the data, the 8th character for the data counted from
+the beginning will be used for writing.
+e.g. For " Data: 123456789"
+The data is "12345678".
 
-+ Banner Info:
+Figure 6-17 Count Set mode input example
 
-   <img src="images/GPT_Banner.png" alt="GPT_Banner" title="Banner Info" width="500"/>
+![Count_Set_mode_1.png](./images/Count_Set_mode_1.png)
 
-+ Menu:
+![Count_Set_mode_2.png](./images/Count_Set_mode_2.png)
 
-   <img src="images/GPT_Menu.png" alt="GPT_Menu" title="Menu" width="500"/>
+#### 6.3.1.3 Count Reset operation
 
- 
-+ Retrieve the counter value from the initial state of the encoder then rotations clockwise and counterclockwise:
-      
-   <img src="images/User_input_Get_1.png" alt="User_input_Get_1" title="user input: g" width="500"/>
+In the state of Figure 6-15 input "r" and press Enter to clear the GPT counter value.
 
-+ Set the value for counter:
+Figure 6-18 Count Reset mode input example
 
-   <img src="images/User_input_Set.png" alt="User_input_Set" title="user input: s -> 1000" width="500"/>
+![Count_Reset_mode.png](./images/Count_Reset_mode.png)
 
-+ Retrieve the new counter value encoder then rotations clockwise and counterclockwise:
+# 7. About phase counting mode
 
-   <img src="images/User_input_Get_2.png" alt="User_input_Get_2" title="user input: g" width="500"/>
+The operation of each mode of the phase counting mode is shown below.
 
-+ Reset the value for counter:
+## 7.1 Phase counting mode 1
 
-   <img src="images/User_input_Reset.png" alt="User_input_Reset" title="user input: r" width="500"/>
+Figure 7-1 Phase count mode 1
 
-+ Retrieve the reset counter value encoder then rotations clockwise and counterclockwise:
+![Phase_count_mode_1.png](./images/Phase_count_mode_1.png)
 
-   <img src="images/User_input_Get_3.png" alt="User_input_Get_3" title="user input: g" width="500"/>
+## 7.2 Phase counting mode 2(00)
 
+Figure 7-2 Phase count mode 2(00)
 
-## About Phase counting mode 1
+![Phase_count_mode_200.png](./images/Phase_count_mode_200.png)
 
-   The operation of the phase counting mode 1 is shown below.
+## 7.3 Phase counting mode 2(01)
 
-   ![Phase_counting_mode_1](images/Phase_counting_mode_1.png "conditions for phase counting mode 1")
+Figure 7-3 Phase count mode 2(01)
+
+![Phase_count_mode_201.png](./images/Phase_count_mode_201.png)
+
+## 7.4 Phase counting mode 2(1X)
+
+Figure 7-4 Phase count mode 2(1X)
+
+![Phase_count_mode_21X.png](./images/Phase_count_mode_21X.png)
+
+## 7.5 Phase counting mode 3(00)
+
+Figure 7-5 Phase count mode 3(00)
+
+![Phase_count_mode_300.png](./images/Phase_count_mode_300.png)
+
+## 7.6 Phase counting mode 3(01)
+
+Figure 7-6 Phase count mode 3(01)
+
+![Phase_count_mode_301.png](./images/Phase_count_mode_301.png)
+
+## 7.7 Phase counting mode 3(1X)
+
+Figure 7-7 Phase count mode 3(1X)
+
+![Phase_count_mode_31X.png](./images/Phase_count_mode_31X.png)
+
+## 7.8 Phase counting mode 4
+
+Figure 7-8 Phase count mode 4
+
+![Phase_count_mode_4.png](./images/Phase_count_mode_4.png)
+
+## 7.9 Phase counting mode 5(0X)
+
+Figure 7-9 Phase count mode 5(0X)
+
+![Phase_count_mode_50X.png](./images/Phase_count_mode_50X.png)
+
+## 7.10 Phase counting mode 5(1X)
+
+Figure 7-10 Phase count mode 5(1X)
+
+![Phase_count_mode_51X.png](./images/Phase_count_mode_51X.png)

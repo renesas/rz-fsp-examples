@@ -26,8 +26,6 @@ void usb_basic_example (void);
  **********************************************************************************************************************/
 void hal_entry(void)
 {
-    __asm volatile ("cpsie i");
-
     fsp_pack_version_t version = {RESET_VALUE};
 
     /* Get the FSP version */

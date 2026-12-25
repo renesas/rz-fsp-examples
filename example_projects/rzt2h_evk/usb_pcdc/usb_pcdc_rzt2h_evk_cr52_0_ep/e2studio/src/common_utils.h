@@ -45,7 +45,7 @@ extern uint8_t app_check_data ();
 /* Application error */
 #define APP_ERR_PRINT(fn_, ...) ({\
                                 if (LVL_ERR) {\
-                                    printf("\r\n[ERR] In Function: %s",(fn_),##__VA_ARGS__);\
+                                    printf("[ERR] In Function: %s(), %s",__FUNCTION__,(fn_),##__VA_ARGS__);\
                                 }\
                                 })
 
@@ -53,7 +53,7 @@ extern uint8_t app_check_data ();
 #define APP_ERR_TRAP(err)       ({\
                                 if (err) {\
                                     printf("\r\nReturned Error Code: 0x%x\r\n", err);\
-                                    /* __BKPT(0); */ /* Trap upon the error */ \
+                                    __BKPT(0); /* Trap upon the error */ \
                                 }\
                                 })
 

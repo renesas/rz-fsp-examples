@@ -9,15 +9,15 @@
  **********************************************************************************************************************/
 
 #include "common_utils.h"
-#include <r_usb_basic.h>
-#include "r_usb_hcdc_api.h"
-#include "r_usb_typedef.h"
-#include "r_usb_hcdc.h"
-#include "r_usb_hcdc_driver.h"
 
-/******************************************************************************
+/***********************************************************************************************************************
+ * @addtogroup r_usb_pvnd_ep
+ * @{
+ **********************************************************************************************************************/
+
+/***********************************************************************************************************************
  * Macro definitions
- ******************************************************************************/
+ **********************************************************************************************************************/
 #define DATA_LEN                    (512)
 #define USB_DEVICE_ADDRESS_1        (1)
 #define SET_LINE_CODING             (USB_CDC_SET_LINE_CODING | USB_HOST_TO_DEV | USB_CLASS | USB_INTERFACE)
@@ -29,29 +29,46 @@
 #define COM_PARITY_BIT              (0)
 #define LINE_CODING_LENGTH          (7)
 
-/******************************************************************************
+/***********************************************************************************************************************
  * Typedef definitions
- ******************************************************************************/
+ **********************************************************************************************************************/
 typedef struct
 {
     usb_setup_t setup;                       /* Class Specific Notification */
     uint8_t     bitmap[2];                   /* UART State bitmap */
 } serial_state_t;
 
-/******************************************************************************
+/***********************************************************************************************************************
  * Private global variables and functions
- ******************************************************************************/
-static usb_hcdc_linecoding_t g_com_parm;        /* Set Line Coding parameter */
-static usb_hcdc_linecoding_t g_com_parm_temp;   /* Set Line Coding parameter */
-static serial_state_t        g_serial_state;    /* SerialState */
+ **********************************************************************************************************************/
+static usb_hcdc_linecoding_t g_com_param;        /* Set Line Coding parameter */
+static usb_hcdc_linecoding_t g_com_param_temp;   /* Set Line Coding parameter */
+static serial_state_t        g_serial_state;     /* Serial state */
 static uint8_t               g_snd_buf[DATA_LEN];
 static uint8_t               g_rcv_buf[DATA_LEN];
+static uint8_t               g_usb_dummy;       /* Dummy buffer for zero-length control transfers */
 static bool                  g_pcdc_receive_confirmed = false;
 
 void usb_basic_example (void);
 void set_control_line_state (usb_instance_ctrl_t * p_ctrl, uint8_t device_address);
 void set_line_coding (usb_instance_ctrl_t * p_ctrl, uint8_t device_address);
 void get_line_coding (usb_instance_ctrl_t * p_ctrl, uint8_t device_address);
+static void handle_error (fsp_err_t err, const char * p_api_name);
+
+/**********************************************************************************************************************
+ * Function Name   : handle_error
+ * Description     : Print the API name and return value if a USB API call failed.
+ * Arguments       : err        : Return value of the USB API call.
+ *                 : p_api_name : Name of the API, for the log message.
+ * Return value    : none
+ *********************************************************************************************************************/
+static void handle_error(fsp_err_t err, const char * p_api_name)
+{
+    if (FSP_SUCCESS != err)
+    {
+        APP_PRINT("%s API failed with err=%d.\r\n", p_api_name, (int) err);
+    }
+}
 
 /**********************************************************************************************************************
  * Function Name: usb_basic_example
@@ -64,14 +81,17 @@ void usb_basic_example(void)
     usb_status_t     event;
     usb_event_info_t event_info;
     uint16_t         i;
+    fsp_err_t        err;
 
-    /* Open the USB Host CDC instance. */
-    g_usb_on_usb.open(&g_basic0_ctrl, &g_basic0_cfg);
+    /* Open the USB Host CDC instance */
+    err = g_usb_on_usb.open(&g_basic0_ctrl, &g_basic0_cfg);
+    handle_error(err, "open");
 
     while (1)
     {
         /* Get USB event data */
-        g_usb_on_usb.eventGet(&event_info, &event);
+        err = g_usb_on_usb.eventGet(&event_info, &event);
+        handle_error(err, "eventGet");
 
         /* Handle the received event (if any) */
         switch (event)
@@ -115,27 +135,30 @@ void usb_basic_example(void)
                         }
 
                         /* Send the received data back to the connected peripheral */
-                        g_usb_on_usb.write(&g_basic0_ctrl, g_snd_buf, event_info.data_size, USB_DEVICE_ADDRESS_1);
+                        err = g_usb_on_usb.write(&g_basic0_ctrl, g_snd_buf, event_info.data_size, USB_DEVICE_ADDRESS_1);
+                        handle_error(err, "write");
                     }
                     else
                     {
-                        /* Send the data reception request when the zero-length packet is received. */
-                        g_usb_on_usb.read(&g_basic0_ctrl, g_rcv_buf, DATA_LEN, USB_DEVICE_ADDRESS_1);
+                        /* Send the data reception request when the zero-length packet is received */
+                        err = g_usb_on_usb.read(&g_basic0_ctrl, g_rcv_buf, DATA_LEN, USB_DEVICE_ADDRESS_1);
+                        handle_error(err, "read");
                     }
                 }
                 else
                 {
                     /* Control Class notification "SerialState" receive start */
-                    g_usb_on_usb.read(
-                            &g_basic0_ctrl, (uint8_t *) &g_serial_state,
-                            USB_HCDC_SERIAL_STATE_MSG_LEN, USB_DEVICE_ADDRESS_1);
+                    err = g_usb_on_usb.read(&g_basic0_ctrl, (uint8_t *) &g_serial_state,
+                                            USB_HCDC_SERIAL_STATE_MSG_LEN, USB_DEVICE_ADDRESS_1);
+                    handle_error(err, "read");
                 }
                 break;
 
             case USB_STATUS_WRITE_COMPLETE:
 
                 /* Start receive operation */
-                g_usb_on_usb.read(&g_basic0_ctrl, g_rcv_buf, DATA_LEN, USB_DEVICE_ADDRESS_1);
+                err = g_usb_on_usb.read(&g_basic0_ctrl, g_rcv_buf, DATA_LEN, USB_DEVICE_ADDRESS_1);
+                handle_error(err, "read");
                 break;
 
             case USB_STATUS_REQUEST_COMPLETE:
@@ -162,8 +185,8 @@ void usb_basic_example(void)
 
                     APP_PRINT("[USB HCDC] Sending %u-byte test pattern to PCDC.\r\n", (unsigned int)DATA_LEN);
 
-                    g_usb_on_usb.write(&g_basic0_ctrl, g_snd_buf, DATA_LEN, USB_DEVICE_ADDRESS_1);
-
+                    err = g_usb_on_usb.write(&g_basic0_ctrl, g_snd_buf, DATA_LEN, USB_DEVICE_ADDRESS_1);
+                    handle_error(err, "write");
                 }
                 else
                 {
@@ -171,7 +194,12 @@ void usb_basic_example(void)
                     ;
                 }
                 break;
-
+            case USB_STATUS_DETACH:
+            {
+                APP_PRINT("\r\n[USB HCDC] PCDC device detached.\r\n");
+                g_pcdc_receive_confirmed = false;
+                break;
+            }
             default:
 
                 /* Other event */
@@ -183,7 +211,6 @@ void usb_basic_example(void)
  End of function usb_basic_example
  *********************************************************************************************************************/
 
-
 /**********************************************************************************************************************
  * Function Name: set_control_line_state
  * Description  : Send the CDC SetControlLineState class request.
@@ -194,18 +221,19 @@ void usb_basic_example(void)
 void set_control_line_state(usb_instance_ctrl_t * p_ctrl, uint8_t device_address)
 {
     usb_setup_t setup;
+    fsp_err_t   err;
 
     setup.request_type   = SET_CONTROL_LINE_STATE; /* bRequestCode:SET_CONTROL_LINE_STATE, bmRequestType */
     setup.request_value  = 0x0000;                 /* wValue:Zero */
     setup.request_index  = 0x0000;                 /* wIndex:Interface */
     setup.request_length = 0x0000;                 /* wLength:Zero */
 
-    usb_hcdc_set_control_line_state(p_ctrl, device_address, &setup);
+    err = g_usb_on_usb.hostControlTransfer(p_ctrl, &setup, &g_usb_dummy, device_address);
+    handle_error(err, "hostControlTransfer");
 }
 /**********************************************************************************************************************
  End of function set_control_line_state
  *********************************************************************************************************************/
-
 
 /**********************************************************************************************************************
  * Function Name: set_line_coding
@@ -217,11 +245,12 @@ void set_control_line_state(usb_instance_ctrl_t * p_ctrl, uint8_t device_address
 void set_line_coding(usb_instance_ctrl_t * p_ctrl, uint8_t device_address)
 {
     usb_setup_t setup;
+    fsp_err_t   err;
 
-    g_com_parm.dwdte_rate   = (usb_hcdc_line_speed_t) COM_SPEED;
-    g_com_parm.bchar_format = (usb_hcdc_stop_bit_t) COM_STOP_BIT;
-    g_com_parm.bparity_type = (usb_hcdc_parity_bit_t) COM_PARITY_BIT;
-    g_com_parm.bdata_bits   = (usb_hcdc_data_bit_t) COM_DATA_BIT;
+    g_com_param.dwdte_rate   = (usb_hcdc_line_speed_t) COM_SPEED;
+    g_com_param.bchar_format = (usb_hcdc_stop_bit_t) COM_STOP_BIT;
+    g_com_param.bparity_type = (usb_hcdc_parity_bit_t) COM_PARITY_BIT;
+    g_com_param.bdata_bits   = (usb_hcdc_data_bit_t) COM_DATA_BIT;
 
     setup.request_type   = SET_LINE_CODING;    /* bRequestCode:SET_LINE_CODING, bmRequestType */
     setup.request_value  = 0x0000;             /* wValue:Zero */
@@ -229,12 +258,12 @@ void set_line_coding(usb_instance_ctrl_t * p_ctrl, uint8_t device_address)
     setup.request_length = LINE_CODING_LENGTH; /* Data:Line Coding Structure */
 
     /* Request Control transfer */
-    usb_hcdc_set_line_coding (p_ctrl, device_address, &g_com_parm, &setup);
+    err = g_usb_on_usb.hostControlTransfer(p_ctrl, &setup, (uint8_t *) &g_com_param, device_address);
+    handle_error(err, "hostControlTransfer");
 }
 /**********************************************************************************************************************
  End of function set_line_coding
  *********************************************************************************************************************/
-
 
 /**********************************************************************************************************************
  * Function Name: get_line_coding
@@ -246,6 +275,7 @@ void set_line_coding(usb_instance_ctrl_t * p_ctrl, uint8_t device_address)
 void get_line_coding(usb_instance_ctrl_t * p_ctrl, uint8_t device_address)
 {
     usb_setup_t setup;
+    fsp_err_t   err;
 
     setup.request_type   = GET_LINE_CODING;    /* bRequestCode:GET_LINE_CODING, bmRequestType */
     setup.request_value  = 0x0000;             /* wValue:Zero */
@@ -253,8 +283,13 @@ void get_line_coding(usb_instance_ctrl_t * p_ctrl, uint8_t device_address)
     setup.request_length = LINE_CODING_LENGTH; /* Data:Line Coding Structure */
 
     /* Request Control transfer */
-    usb_hcdc_get_line_coding (p_ctrl, device_address, &g_com_parm_temp, &setup);
+    err = g_usb_on_usb.hostControlTransfer(p_ctrl, &setup, (uint8_t *) &g_com_param_temp, device_address);
+    handle_error(err, "hostControlTransfer");
 }
 /**********************************************************************************************************************
  End of function get_line_coding
+ *********************************************************************************************************************/
+
+/**********************************************************************************************************************
+ * @} (end addtogroup r_usb_pvnd_ep)
  *********************************************************************************************************************/

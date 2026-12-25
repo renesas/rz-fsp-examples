@@ -12,6 +12,8 @@
 2. Software Requirements:
     Renesas Flexible Software Package (FSP): Version 4.3.0
     e2 studio: Version 2026-10
+    FSP Smart Configurator: Version 2026-10
+    IAR: Version 9.60.3
     GCC ARM A-Profile (AArch64 bare-metal): Version 13.2 rel1
     Terminal Console Application: Tera Term or a similar application
 
@@ -43,7 +45,10 @@
           DSW9.3  : ON
           DSW9.4  : OFF
 
-    Configuring the Evaluation board circuit:
-        - USB connection between Evaluation board and PC
-          CN27 - USB Type-A to USB Mini-B cable
-          CN26 - USB Type-A to micro USB cable.
+5. Hardware Connections:
+    (1) Connect the CN26 port on evaluation board to the PC using USB Micro-B cable for debugging.
+    (2) Connect the CN27 port on evaluation board to the PC using USB Mini-B cable for serial terminal
+        communication (Tera Term).
+    (3) Connect the CN13 port on evaluation board to a power source using a USB Type-C cable for board
+        power supply.
+    (4) Slide SW1 "POWER_SW" from OFF to ON side to turn on the power supply for evaluation board.

@@ -42,8 +42,6 @@ void hal_entry(void)
     /* Handle any errors. This function should be defined by the user. */
     handle_error(err);
 
-    __enable_irq();
-
     fsp_pack_version_t version = {RESET_VALUE};
 
     /* Get the FSP version */

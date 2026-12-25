@@ -4,32 +4,13 @@
 ***********************************************************************************************************************/
 
 1. Project Overview:
-    This sample program consists of three parts. Please use it according to your needs.
-
-    a: RZT2H_EvaluationBoard_canfd : Perform loopback by itself.
-        In RZ/T2H Self-Test Mode 0 (External Loopback Mode), loopback operation is performed with CANFD 0ch.
-        The sent message is ID: 0x20, and the sent data is 0-63, 64 bytes (using FD frames).
-        Send in transmit buffer 0 and receive in receive FIFO buffer 0.
-        After receiving in loopback, you can check the received data with g_can_rx_frame.
-        You can check the CAN signal with the CN55 connector.
-        After debug connection to Evaluation Board, this sample program initializes CANFD function.
-
-    b: RZT2H_EvaluationBoard_canfd_tx : Send CAN FD.
-        (Use the RZ/T2H Evaluation Board for reception on the corresponding side.)
-        Compare the sent data with the received data.
-        The outgoing message is ID: 0x20, and the outgoing data is 64-57, 8 bytes
-        (using a Classical CAN frame).
-        Send in transmit buffer 0 and receive in receive FIFO buffer 0.
-        (You need to start RZT2H_EvaluationBoard_canfd_rx on another RZ / T2H Evaluation Board
-        to wait for reception.)
-        After debug connection to Evaluation Board, this sample program initializes CANFD function.
-
-    c: RZT2H_EvaluationBoard_canfd_rx : Receive CAN FD.
-        (Use the RZ/T2H Evaluation Board for reception on the corresponding side.)
-        Sends the received data (using FD frames).
-        Receives in receive FIFO buffer 0 and sends in transmit buffer 0.
-        (You need to start RZT2H_EvaluationBoard_canfd_tx on another RZ / T2H Evaluation Board.)
-        After debug connection to RSK board, this sample program initializes CANFD function.
+    This example project performs a loopback by itself.
+    In RZ/T2H Self-Test Mode 0 (External Loopback Mode), loopback operation is performed with CANFD 0ch.
+    The sent message is ID: 0x20, and the sent data is 0-63, 64 bytes (using FD frames).
+    Send in transmit buffer 0 and receive in receive FIFO buffer 0.
+    After receiving in loopback, you can check the received data with g_can_rx_frame.
+    You can check the CAN signal with the CN55 connector.
+    After debug connection to Evaluation Board, this sample program initializes CANFD function.
 
 
 2. Software Requirements:
@@ -53,6 +34,7 @@
 
     - Miscellaneous
       : USB Micro-B cable (for J-Link OB)
+      : USB Mini-B cable (for serial communication)
       : IAR I-jet (for debugging in IAR EWARM)
       : USB Type-C cable supporting power delivery(PD) and 15V/3A DC (for power supply)
       : AC adapter for USB supporting 15V/3A
@@ -80,95 +62,71 @@
       SW 7.3  : OFF
       SW 7.4  : ON
 
+    - Debugging function selection
+      CN62   : Short (When using IAR I-jet, EWARM environment)
+             : Open  (When using J-Link OB, e²studio environment)
+
 
 5. Hardware Connections:
-    (1) Connect the CN14 port on evaluation board to the PC using USB Micro-B cable for debugging.
-    (2) Connect the CN34 port on evaluation board to the PC using USB Mini-B cable for serial terminal
+    (1) Connect IAR I-jet to the CN61 (MIPI-20) or CN60 (MIPI-10) connector on evaluation board and to
+        the PC for debugging (EWARM environment).
+    (2) Connect the CN14 port on evaluation board to the PC using USB Micro-B cable for debugging with
+        J-Link OB (e²studio environment).
+    (3) Connect the CN34 port on evaluation board to the PC using USB Mini-B cable for serial terminal
         communication (Tera Term).
-    (3) Connect the CN46 port on evaluation board to a power source using a USB Type-C cable for board
+    (4) Connect the CN46 port on evaluation board to a power source using a USB Type-C cable for board
         power supply.
-    (4) Slide SW16 "POWER_SW" from OFF to ON side to turn on the power supply for evaluation board.
-    (5) CN55 connector : You can check the CAN signal.
-    (6) For tx/rx between two boards: Connect CN55 to CN55.
+    (5) Slide SW16 "POWER_SW" from OFF to ON side to turn on the power supply for evaluation board.
+    (6) CN55 connector : You can check the CAN signal.
+        CN55.1 : CAN_H
+        CN55.2 : CAN_L
+        CN55.3 : GND
 
 
 6. Verifying Operations:
-    a: RZT2H_EvaluationBoard_canfd
     The details of the operation flow are shown below.
 
     1. Start the debugging and sample program as hal_entry().
 
-    2. R_CANFD_Open () initializes the CANFD settings.
+    2. R_CANFD_Open() initializes the CANFD settings.
 
-    3. Set R_CANFD_ModeTransition () to Self-Test Mode 0 (External Loopback Mode) mode.
+    3. Set R_CANFD_ModeTransition() to Self-Test Mode 0 (External Loopback Mode) mode.
 
-    4. R_CANFD_Write () is executed and the data is sent.
+    4. R_CANFD_Write() is executed and the data is sent.
 
     5. Wait for transmission completion and reception completion.
 
     6. After the reception is completed, check the data received by loopback.
 
-    b: RZT2H_EvaluationBoard_canfd_tx
-    The details of the operation flow are shown below.
-
-    1. Start the debugging and sample program as hal_entry().
-
-    2. R_CANFD_Open() initializes the CANFD settings.
-
-    3. R_CANFD_Write() is executed and the data is sent.
-
-    4. Wait for the transmission to complete. Waits for the data sent from the other side to be
-       received.
-
-    5. After the reception is completed, check the received data.
-
-    c: RZT2H_EvaluationBoard_canfd_rx
-    The details of the operation flow are shown below.
-
-    1. Start the debugging and sample program as hal_entry().
-
-    2. R_CANFD_Open() initializes the CANFD settings.
-
-    3. Wait for the reception to complete.
-
-    4. After the reception is completed, the received data is stored in g_can_rx0_frame.
-
-    5. Set g_can_rx0_frame to g_can_tx0_frame.
-
-    6. R_CANFD_Write() sends the data and waits for the transmission to complete.
-
     - EWARM environment
 
-    1. Connect ICE and start EWARM.
+    1. Connect IAR I-jet to the CN61 (MIPI-20) or CN60 (MIPI-10) connector on evaluation board and start
+       EWARM.
 
-    2. Open the sample project "can_fd_rzt2h_evk_cr52_0_ep.eww".
+    2. Select [File]-[Open Workspace] from the EWARM menu,
+       and open "can_fd_rzt2h_evk_cr52_0_ep.eww" in the "iar" folder of the project.
 
     3. Start the Smart Configurator from [Tools].
-       The Smart Configurator must be registered in advance under [Tools]-[Configure Tools].
+       - The Smart Configurator must be registered in advance under [Tools]-[Configure Tools].
 
-       Menu Text          : "FSP Smart Configurator"
-       Command            : "$RASC_EXE_PATH$"
-       Argument           : "--compiler IAR configuration.xml"
-       Initial Directory  : "$PROJ_DIR$"
+         Menu Text          : "FSP Smart Configurator"
+         Command            : "$RASC_EXE_PATH$"
+         Argument           : "--compiler IAR configuration.xml"
+         Initial Directory  : "$PROJ_DIR$"
 
-    4. Specify the absolute installation path of [rase.exe] in "RASC_EXE_PATH" in
-       [buildinfo.ipcf].
+       - Specify the absolute installation path of [rasc.exe] in "RASC_EXE_PATH" in [buildinfo.ipcf].
 
-    5. Generate the code in the Smart Configurator.
+    4. Click "Generate Project Content" in the Smart Configurator to generate the code.
 
-    6. Select the "Rebuild All" item from the "Project" menu to rebuild the project.
+    5. Select [Project]-[Rebuild All] from the EWARM menu.
 
-    7. While the board and I-jet are connected, click on the "Download and debug" button in the
-       "Project" toolbar.
-       The program will break at the first code in "main".
+    6. Select [Project]-[Download and Debug] from the EWARM menu.
 
-    8. Press the "Go" button again to execute the program.
-       Initial settings of cores and registers in SSLB and the sample application program will be
-       run.
+    7. Select [Debug]-[Go] from the EWARM menu to run the program.
 
     - e²studio environment
 
-    1. Connect ICE and start e²studio.
+    1. Connect the CN14 port (J-Link OB) on evaluation board to the PC and start e²studio.
 
     2. Import the sample project.
        - Select "File" -> "Import" -> General "Existing Projects into Workspace" from e²studio
@@ -181,12 +139,12 @@
 
     4. Select the "Build All" item from the "Project" menu to rebuild the project.
 
-    5. While the board and J-LINK are connected, in [Project Explorer] view,
+    5. While the board and J-Link OB are connected, in [Project Explorer] view,
        right click the node of the project to be debugged and select
-       [Debug As]->[Renesas DBG Hardware Debugging] menu.
+       [Debug As]->[Renesas GDB Hardware Debugging] menu.
 
     6. Press the "Resume" button.
-       The program will break at "hal_entry();"in main.c .
+       The program will break at "hal_entry();" in main.c .
 
     7. Press the "Resume" button again to execute the application program.
 

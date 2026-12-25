@@ -40,7 +40,6 @@ volatile uint32_t g_tsu_scan_complete = 0;
 void hal_entry(void)
 {
     /* Enable interrupts. */
-    __enable_irq();
 
     /* Open UART. */
     fsp_err_t err = R_SCI_UART_Open(&g_uart0_ctrl, &g_uart0_cfg);

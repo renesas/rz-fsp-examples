@@ -34,8 +34,6 @@ void hal_entry(void)
     handle_error(err, "\r\n** R_SCI_UART_Open API failed **\r\n");
 
     /* Enable interrupts. */
-    __asm volatile ("cpsie i");
-
     fsp_pack_version_t version = {RESET_VALUE};
 
     /* Get the FSP version */

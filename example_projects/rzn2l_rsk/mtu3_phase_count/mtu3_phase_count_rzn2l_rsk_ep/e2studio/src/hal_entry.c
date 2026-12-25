@@ -193,8 +193,6 @@ static void initialize(void)
 {
     volatile fsp_err_t err = FSP_SUCCESS;
 
-    __asm volatile ("cpsie i");
-
     /* Open SCI UART. */
     err = R_SCI_UART_Open(&g_uart0_ctrl, &g_uart0_cfg);
     handle_error(err, __func__);

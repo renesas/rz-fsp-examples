@@ -27,7 +27,6 @@
     -   Miscellaneous
         : USB Micro-B cable (for J-Link OB)
         : USB Mini-B cable (for serial communication)
-        : IAR I-jet (for debugging in IAR EWARM)
         : USB Type-C cable supporting power delivery(PD) and 15V/3A DC (for power supply)
         : AC adapter for USB supporting 15V/3A
 
@@ -52,7 +51,9 @@
 
 5. Hardware Connections:
     -   Debugger Connection and Power Supply
-        For connection details, refer to Getting Started with Flexible Software Package (Document No. R01AN6434).
+        Connect the CN26 port on the board to the PC using a USB Micro-B cable for J-Link OB debugging.
+        For power supply and further connection details, refer to Getting Started with Flexible Software Package
+        (Document No. R01AN6434).
     -   Serial Terminal Communication
         Connect the CN27 port on the board to the PC using a USB Mini-B cable for serial terminal communication.
 
@@ -61,7 +62,7 @@
 
     1.  Start debugging and run the sample program from hal_entry().
 
-    2.  R_SCI_UART_Open() initializes SCI0 as UART and DMAC settings.
+    2.  R_SCI_UART_Open() initializes SCI1 as UART and DMAC settings.
 
     3.  The terminal will display the following and wait for your input.
         [Terminal Display]
@@ -69,7 +70,7 @@
 
             input = 
 
-    4.  To display the entered characters while typing, enable local echo in the terminal.
+    4.  Disable local echo in the terminal (Tera Term: Setup -> Terminal -> Local echo: OFF, New-line Receive: AUTO or LF, Transmit: CR) so each entered string is echoed back once by the MCU after "input = " without overlapping the prompt.
 
     5.  After entering a string and pressing the Enter key, the entered string is echoed back to the terminal.
 
@@ -84,7 +85,7 @@
 
     -   EWARM environment
 
-    1.  Connect ICE and start EWARM.
+    1.  Connect the CN26 port on the board to the PC using a USB Micro-B cable (J-Link OB) and start EWARM.
 
     2.  Open the sample project "sci_uart_dmac_rzn2h_evk_cr52_0_ep.eww".
 
@@ -102,7 +103,7 @@
 
     5.  Select the "Rebuild All" item from the "Project" menu to rebuild the project.
 
-    6.  While the board and I-jet are connected, click on the "Download and debug" button in the "Project" toolbar.
+    6.  While the board and J-Link OB (CN26) are connected, click on the "Download and debug" button in the "Project" toolbar.
         The program will break at the first code in "main".
 
     7.  Press the "Go" button again to execute the program.
@@ -110,7 +111,7 @@
 
     -   e²studio environment
 
-    1.  Connect ICE and start e²studio.
+    1.  Connect J-Link OB (CN26 USB Micro-B) and start e²studio.
 
     2.  Import the sample project.
         -   Select "File" -> "Import" -> General "Existing Projects into Workspace" from e²studio toolbar.

@@ -16,10 +16,14 @@
 #include <stdio.h>
 #include <fcntl.h>
 
+#include "common_utils.h"
+
+/* hal_data.h -> bsp_api.h -> bsp_cfg.h : provides BSP_CFG_RTOS */
 #include "bsp_api.h"
 #include "hal_data.h"
 /*  #include "r_os_abstraction_api.h"  */
-#if (BSP_CFG_RTOS == 2)
+#if (BSP_CFG_RTOS == 2)         /* FreeRTOS */
+#include "FreeRTOS.h"           /* Must be included before any other FreeRTOS header */
 #include "event_groups.h"
 #include "semphr.h"
 #endif
@@ -30,13 +34,13 @@
 /******************************************************************************
  Private global variables and functions
  ******************************************************************************/
-int stdio_open(void);
-void stdio_close(void);
-int stdio_read(uint8_t *pbyBuffer, uint32_t uiCount);
-int stdio_write(const uint8_t * pbyBuffer, uint32_t uiCount);
+int stdio_open (void);
+void stdio_close (void);
+int stdio_read (uint8_t * pbyBuffer, uint32_t uiCount);
+int stdio_write (const uint8_t * pbyBuffer, uint32_t uiCount);
+void uart0_cb_stdio (uart_callback_args_t * p_args);
 
-void app_read(unsigned char* p_data);
-int app_check_data();
+/* app_read() / app_check_data() are declared in common_utils.h */
 /******************************************************************************
  Imported global variables and functions (from other files)
  ******************************************************************************/
@@ -62,7 +66,7 @@ char g_buff[1024];   // Stream buff
 int stdio_open(void)
 {
     int ret = 0;
-    if (stdio_initialized == 0)
+    if (0 == stdio_initialized)
     {
 #if (BSP_CFG_RTOS == 2)
         printf_event = xEventGroupCreate();
@@ -89,14 +93,14 @@ int stdio_read(uint8_t *pbyBuffer, uint32_t uiCount)
 #if 1 /* if you use only getchar for standard input, change 1 -> 0 */
     uint32_t ret = 0;
     uint8_t  current_data;
-    if (stdio_initialized == 0)
+    if (0 == stdio_initialized)
     {
         stdio_open();
     }
 
-    while(ret < uiCount)
+    while (ret < uiCount)
     {
-        while(scan_write == scan_read)
+        while (scan_write == scan_read)
         {
 #if (BSP_CFG_RTOS == 2)
             vTaskDelay(1);
@@ -108,17 +112,17 @@ int stdio_read(uint8_t *pbyBuffer, uint32_t uiCount)
         scan_read++;
         pbyBuffer++;
         ret++;
-        if( scan_read >= sizeof(scan_buffer) )
+        if (scan_read >= (sizeof(scan_buffer)))
         {
             scan_read = 0;
         }
-        if( current_data == '\n' )
+        if ('\n' == current_data)
         {
             break;
         }
-        if( current_data == '\r' )
+        if ('\r' == current_data)
         {
-            if( scan_buffer[scan_read] != '\n' )
+            if ('\n' != scan_buffer[scan_read])
             {
                 break;
             }
@@ -176,18 +180,18 @@ int stdio_write(const uint8_t * pbyBuffer, uint32_t uiCount)
 {
     int ret;
 
-    if (stdio_initialized == 0)
+    if (0 == stdio_initialized)
     {
         stdio_open();
     }
 #if (BSP_CFG_RTOS == 2)
-    xSemaphoreTake(printf_semaphore,portMAX_DELAY);
+    xSemaphoreTake(printf_semaphore, portMAX_DELAY);
 #else
     wait_tx = 0;
 #endif
     ret = g_uart0.p_api->write(g_uart0.p_ctrl, pbyBuffer, uiCount);
 #if (BSP_CFG_RTOS == 2)
-    xEventGroupWaitBits(printf_event,1,pdTRUE,pdTRUE,portMAX_DELAY);
+    xEventGroupWaitBits(printf_event, 1, pdTRUE, pdTRUE, portMAX_DELAY);
     xSemaphoreGive(printf_semaphore);
 #else
     while(wait_tx == 0);
@@ -195,15 +199,15 @@ int stdio_write(const uint8_t * pbyBuffer, uint32_t uiCount)
     return ret;
 }
 
-void uart0_cb_stdio (uart_callback_args_t * p_args)
+void uart0_cb_stdio(uart_callback_args_t * p_args)
 {
-    if (stdio_initialized == 0)
+    if (0 == stdio_initialized)
     {
         stdio_open();
     }
-    if(p_args!=NULL)
+    if (NULL != p_args)
     {
-        if(p_args->event & UART_EVENT_TX_COMPLETE)
+        if (p_args->event & UART_EVENT_TX_COMPLETE)
         {
 #if (BSP_CFG_RTOS == 2)
             BaseType_t xHigherPriorityTaskWoken, xResult;
@@ -213,33 +217,33 @@ void uart0_cb_stdio (uart_callback_args_t * p_args)
 
             /* Set bit 0 and bit 4 in xEventGroup. */
             xResult = xEventGroupSetBitsFromISR(
-                                  printf_event,   /* The event group being updated. */
-                                  1, /* The bits being set. */
-                                  &xHigherPriorityTaskWoken );
+                    printf_event, /* The event group being updated. */
+                    1, /* The bits being set. */
+                    &xHigherPriorityTaskWoken);
 
             /* Was the message posted successfully? */
-            if( xResult != pdFAIL )
+            if (pdFAIL != xResult)
             {
                 /* If xHigherPriorityTaskWoken is now set to pdTRUE then a context
                 switch should be requested.  The macro used is port specific and will
                 be either portYIELD_FROM_ISR() or portEND_SWITCHING_ISR() - refer to
                 the documentation page for the port being used. */
-                portYIELD_FROM_ISR( xHigherPriorityTaskWoken );
+                portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
             }
 #else
             wait_tx = 1;
 #endif
         }
-        if(p_args->event & UART_EVENT_RX_CHAR)
+        if (p_args->event & UART_EVENT_RX_CHAR)
         {
             scan_buffer[scan_write] = (uint8_t)p_args->data;
 
 
-            if(scan_write < sizeof(scan_buffer))
+            if (scan_write < (sizeof(scan_buffer)))
             {
                 scan_write++;
             }
-            if (scan_write >= sizeof(scan_buffer))
+            if (scan_write >= (sizeof(scan_buffer)))
             {
                 scan_write = 0;
             }
@@ -247,7 +251,7 @@ void uart0_cb_stdio (uart_callback_args_t * p_args)
     }
 }
 
-void app_read(unsigned char* p_data)
+uint32_t app_read(unsigned char * p_data)
 {
     if (stdio_initialized == 0)
     {
@@ -257,9 +261,10 @@ void app_read(unsigned char* p_data)
     sscanf(g_buff, "%1023s", p_data);
     fflush(stdin);
 
+    return (uint32_t) strlen((char *) p_data);
 }
 
-int app_check_data()
+uint8_t app_check_data(void)
 {
     if (stdio_initialized == 0)
     {

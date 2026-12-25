@@ -26,7 +26,6 @@ void freertos_plus_fat_sdhi_example(void);
  **********************************************************************************************************************/
 void hal_entry(void)
 {
-    __enable_irq();
 
     freertos_plus_fat_sdhi_example();
 

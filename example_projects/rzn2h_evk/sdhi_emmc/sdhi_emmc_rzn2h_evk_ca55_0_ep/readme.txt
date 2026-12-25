@@ -30,7 +30,6 @@
     - Miscellaneous
       : USB Micro-B cable (for J-Link OB)
       : USB Mini-B cable (for serial communication)
-      : IAR I-jet (for debugging in IAR EWARM)
       : USB Type-C cable supporting power delivery(PD) and 15V/3A DC (for power supply)
       : AC adapter for USB supporting 15V/3A
 
@@ -58,7 +57,7 @@
       JP23     : 5-6 short
 
 5. Hardware Connections:
-    (1) Connect the CN26 port on evaluation board to the PC using USB Micro-B cable for debugging.
+    (1) Connect the CN26 port on evaluation board to the PC using USB Micro-B cable for J-Link OB debugging.
     (2) Connect the CN27 port on evaluation board to the PC using USB Mini-B cable for serial terminal
         communication (Tera Term).
     (3) Connect the CN13 port on evaluation board to a power source using a USB Type-C cable for board
@@ -80,7 +79,7 @@
 
     - EWARM environment
 
-    1. Connect ICE and start EWARM.
+    1. Connect J-Link OB on the board (CN26) to the PC using a USB Micro-B cable and start EWARM.
 
     2. Select [File]-[Open Workspace] from the EWARM menu,
        and open "sdhi_emmc_rzn2h_evk_ca55_0_ep.eww" in the project folder.
@@ -93,7 +92,7 @@
         Argument           : "--compiler IAR configuration.xml"
         Initial Directory  : "$PROJ_DIR$"
 
-      - Specify the absolute installation path of [rase.exe] in "RASC_EXE_PATH" in [buildinfo.ipcf].
+      - Specify the absolute installation path of [rasc.exe] in "RASC_EXE_PATH" in [buildinfo.ipcf].
 
     4. Select [Project]-[Rebuild All] from the EWARM menu.
 
@@ -101,15 +100,10 @@
 
     6. Select [Debug]-[Go] from the EWARM menu to run the program.
 
-    7. Select [I-jet]-[Memory Configuration] from the EWARM menu.
-    8. Select [New] under "Used ranges" from the Memory Configuration .
-    9. Set the "Start address" and "End address" in "Memory range" from Edit Memory Range as follows.
-          Start address : 0x10200000
-          End address : 0x103FFFFF
 
     - e²studio environment
 
-    1. Connect ICE and start e²studio.
+    1. Connect J-Link OB (CN26 USB Micro-B) and start e²studio.
 
     2. Import the sample project.
       - Select "File" -> "Import" -> General "Existing Projects into Workspace" from e²studio toolbar.
@@ -144,6 +138,4 @@ Note:
 
 2. Each piece of data read and written is a letter from A to Z, in ascending alphabetical order.
 
-3. To check memory with EWARM, set it as follows.
-
-4. Since this sample program executes RAM, it is prohibited to press the "Reset" button during debugging.
+3. Since this sample program executes RAM, it is prohibited to press the "Reset" button during debugging.

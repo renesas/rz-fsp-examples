@@ -35,8 +35,6 @@ fsp_err_t          err;
  **********************************************************************************************************************/
 void hal_entry(void)
 {
-    /* Enable interrupt. */
-    __enable_irq();
 
     fsp_pack_version_t version = {RESET_VALUE};
 
@@ -158,7 +156,7 @@ void R_BSP_WarmStart(bsp_warm_start_event_t event)
 
        /* Initialize the DDR settings. */
        bsp_ddr_init();
- #endif
+  #endif
 #endif
 
         if (NULL != g_bsp_pin_cfg.p_extend)

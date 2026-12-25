@@ -1,119 +1,286 @@
+RZ/T2L Group ADC Sample Program
+
 # Introduction
- 
-This example project demonstrates basic functionalities of ADC driver, including the ADC's Window Compare Mode on Renesas 
-RZ MPUs based on Renesas FSP. An RTT input command triggers the ADC scan to read the analog data of adc channel and outputs 
-the converted data onto the RTT output.The project initializes the ADC in single scan or continuous scan mode based on user 
-selection in RZ configurator. Once initialized, user can initiate the ADC scan and also stop the scan (in the case of continuous 
-scan mode) using J-Link RTT Viewer by sending commands. User provide ADC channel input voltage from 0V to 1.8V with a variable 
-power supply unit at the ADC channel voltage input pin. Once ADC scan is initialized, Window Compare Mode is enabled and compares 
-the ADC channel input voltage with the upper and lower limits. The upper limit and lower limit are configured in RZ Configurator. 
-If the ADC channel input voltage is above the upper limit or below the lower limit, it triggers an event and notifies the user to 
-act accordingly. Result and ADC status are displayed on the J-Link RTT Viewer.
 
+This application note explains a sample program that performs A/D conversion by using the 12-bit
+successive approximation A/D converter of RZ/T2L group products.
 
-Please refer to the Example Project Usage Guide for general information on example projects and [readme.txt](./readme.txt) for specifics of operation.
+The major features of the ADC sample program are listed below.
 
-## Required Resources
-To build and run the ADC example project, the following resources are needed.
+-   The input voltage to the potentiometer is A/D converted.
+-   Conversion results are classified into four scales, which are displayed to each of LED0, LED2, LED4 and
+    LED5.
 
-### Hardware
-* RZ supported boards: RZ/T2L-RSK.
-* 1 x RZ board.
-* 1 x USB Type-C cable.
-* 1 x USB Type-A to micro USB cable.
+**Target Device:** RZ/T2L Group
 
-Refer to [readme.txt](./readme.txt) for information on how to connect the hardware.
+When applying the sample program covered in this application note to another microcomputer,
+modify the program according to the specifications for the target microcomputer and conduct
+an extensive evaluation of the modified program.
 
-### Software
-1. Refer to the software required section in Example Project Usage Guide
+# 1. Specifications
 
+Table 1.1 shows peripheral Functions and Applications, and Figure 1.1 shows the Operating Environment.
 
-## Related Collateral References
-The following documents can be referred to for enhancing your understanding of 
-the operation of this example project:
-- [FSP User Manual on GitHub](https://renesas.github.io/rz-fsp/)
+Table 1.1 Peripheral Functions and Applications
 
+| Peripheral Function   | Application                                   |
+| --------------------- | --------------------------------------------- |
+| A/D converter (ADC12) | 12-bit successive approximation A/D converter |
 
-# Project Notes
+Figure 1.1 Operating Environment
 
-## System Level Block Diagram
-High level block diagram
+![Operating_Environment.png](./images/Operating_Environment.png)
 
-![ADC](images/ADC_Block.png "High Level Block Diagram")
+| Function | Connector        | Pin | Signal | Condition                                        |
+| -------- | ---------------- | --- | ------ | ------------------------------------------------ |
+| ADC      | Potentiometer R5 | -   | AN000  | Potentiometer on Renesas Starter Kit+ for RZ/T2L |
 
+## 1.1 Switch Setting
 
-## FSP Modules Used
-List of important modules that are used in this example project. Refer to the FSP User Manual for further details on each module listed below.
+SW4
 
-| Module Name | Usage | Searchable Keyword  |
-|-------------|-----------------------------------------------|-----------------------------------------------|
-|ADC | Driver for the ADC peripheral to demonstrate basic functionalities of ADC, including the Window Compare Mode on Renesas RZ MPUs | adc|
+| 1   | 2   | 3   | 4   | 5   | 6   | 7   | 8   |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ON  | ON  | OFF | OFF | ON  | ON  | OFF | OFF |
 
+SW5
 
-## Module Configuration Notes
-This section describes FSP Configurator properties which are important or different than those selected by default. 
+| 1   | 2   | 3   | 4   | 5   | 6   | 7   | 8   | 9   | 10  |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ON  | OFF | OFF | OFF | OFF | OFF | OFF | OFF | ON  | OFF |
 
-**ADC Window Compare Mode Configuration properties**
+SW6
 
-|   Module Property Path and Identifier   |   Default Value   |   Used Value   |   Reason   |
-| :-------------------------------------: | :---------------: | :------------: | :--------: |
-| configuration.xml -> HAL/Common -> Properties > Settings > Property > Module g_adc ADC (r_adc) >Input > Channel Scan Mask (channel availability varies by MCU) | Unchecked | Check (availability varies by MCU) | ADC input voltage supplied at available ADC channel (varies by MCU). |
-| configuration.xml -> HAL/Common -> Properties > Settings > Property > Module g_adc ADC (r_adc) >Input > Window Compare > Window A > Channels to compare (channel availability varies by MCU and unit) | Unchecked | Check (same channel selected for Channel Scan Mask) | ADC Compares the input voltage supplied at the ADC input channel with upper and lower boundaries of the Window. |
-| configuration.xml -> HAL/Common -> Properties > Settings > Property > Module g_adc ADC (r_adc) >Input > Window Compare > Window A > Enable | Disabled | Enabled | To enable Window Compare Mode in Window A |
-| configuration.xml -> HAL/Common -> Properties > Settings > Property > Module g_adc ADC (r_adc) >Input > Window Compare > Window A > Lower Reference | 0 | 1241 | To configure Lower reference for Window Compare Mode in Window A for 12bit ADCs |
-| configuration.xml -> HAL/Common -> Properties > Settings > Property > Module g_adc ADC (r_adc) >Input > Window Compare > Window A > Upper Reference | 0 | 3103 | To configure Upper reference for Window Compare Mode in Window A for 12bit ADCs |
-| configuration.xml -> HAL/Common -> Properties > Settings > Property > Module g_adc ADC (r_adc) >Input > Window Compare > Window Mode | Disabled | Enabled | To enable Window Compare Mode in Window A |
-| configuration.xml -> HAL/Common -> Properties > Settings > Property > Module g_adc ADC (r_adc) >Interrupts > Callback | None | adc_callback | To assign callback function for the window compare event |
-| configuration.xml -> HAL/Common -> Properties > Settings > Property > Module g_adc ADC (r_adc) >Interrupts > Scan End Interrupt Priority | Disabled | Priority 7 | To assign interrupt priority for scan end event |
-| configuration.xml -> HAL/Common -> Properties > Settings > Property > Module g_adc ADC (r_adc) >Interrupts > Window Compare A Interrupt Priority | Disabled | Priority 7 | To assign interrupt priority for window compare event of Window A |
+| 1   | 2   | 3   | 4   | 5   | 6   | 7   | 8   | 9   | 10  |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ON  | OFF | OFF | OFF | OFF | OFF | OFF | ON  | OFF | OFF |
 
-The table below lists the FSP provided API used at the application layer by this example project.
+SW7
 
-| API Name    | Usage                                                                          |
-|-------------|--------------------------------------------------------------------------------|
-| R_ADC_Open | This API is used to open the ADC instance. |
-| R_ADC_ScanCfg | This API is used to configure the ADC scan parameters  |
-| R_ADC_ScanStart | This API is used to start the ADC Scan.  |
-| R_ADC_Read | This API is used to read the adc converted value from the specific ADC channel.  |
-| R_ADC_ScanStop | This API is used to stop the ADC scan. |
-| R_ADC_Close | This API is used to close the ADC module |
-| R_ADC_StatusGet | This API is used get the adc status. |
+| 1   | 2   | 3   | 4   | 5   | 6   | 7   | 8   | 9   | 10  |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| OFF | OFF | ON  | OFF | OFF | ON  | OFF | OFF | OFF | ON  |
 
+SW8
 
-## Verifying operation
-1. Import, generate and build adc EP in e2studio.
-   Before running the example project, make sure hardware connections are done.
-2. Download adc EP to one Renesas RZ MPU Evaluation kit and run the project.
-3. Now open Jlink RTT Viewer and connect to RZ MPU board.
-4. User can perform Menu option operations and check corresponding results JlinkRTTViewer.
-5. Also user can supply input voltage to ADC scan channel pin and verify result on JLinkRTT_Viewer.
-6. If the ADC value is outside the window compare, it status is shown in the JLinkRTT_Viewer.
-   The Boundary values of ADC Window Compare Mode are
-      - Lower Reference is 0.54V
-      - Upper Reference is 1.36V
-      - Reference Voltage is 1.8V
+| 1   | 2   | 3   | 4   | 5   | 6   | 7   | 8   | 9   | 10  |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ON  | OFF | OFF | ON  | OFF | OFF | OFF | OFF | ON  | OFF |
 
-## ADC Value calculation
+## 1.2 Jumper Setting
 
-   Digital Output = (2^n * Analog input voltage)/(Reference Voltage)
-          n = Number of bits
-		  Digital Output is then converted to its Binary Equivalent
+Table 1.2 Renesas Starter Kit+ for RZ/T2L jumper setting
 
-   For Example:
-   1) If the Analog input voltage is 1.5V
-    	For 12 bit ADC
-		Digital Output = (2^12 * 1.5)/1.8
-		               = (4096 * 1.5)/1.8
-					   = 6144/1.8
-		Digital Output = 3413
-		
-   
-   Below images showcases the ADC output on JLinkRTT_Viewer:
+| No  | Jumper number | Setting      |
+| --- | ------------- | ------------ |
+| 1   | CN18          | Jumper short |
+| 2   | CN23          | Jumper short |
 
-   ![ADC_Banner](images/ADC_Banner.png "Banner Info")
- 
-   ![ADC_Window_Lower_Limit](images/ADC_Window_Lower_Limit.png "RTT output - ADC_Window_Lower_Limit")
- 
-   ![ADC_values_within_Window_Limits](images/ADC_values_within_Window_Limits.png "RTT output - ADC_values_within_Window_Limits")
- 
-   ![ADC_Window_Upper_Limit](images/ADC_Window_Upper_Limit.png "RTT output - ADC_Window_Upper_Limit")
+# 2. Operating Environment
+
+The sample code covered in this application note is for the environment below.
+
+Table 2.1 Operating Environment
+
+| Item                               | Description                                                                                                                                                              |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Board                              | Renesas Starter Kit+ for RZ/T2L                                                                                                                                          |
+| Microcomputer                      | RZ/T2L Group                                                                                                                                                             |
+| Operating frequency                | CPU: 800 MHz (Arm® Cortex®-R52)                                                                                                                                          |
+| Operating voltage                  | 3.3 V / 1.8 V / 1.1 V                                                                                                                                                    |
+| Integrated development environment | Manufactured by IAR Systems: Embedded Workbench for ARM 9.60.3 + patch (Smart Configurator + RZ_FSP_Packs_v4.3.0); Manufactured by RENESAS: e²studio_2026-10 with RZ FSP |
+| Emulator                           | Manufactured by IAR Systems: I-jet; Manufactured by SEGGER: J-Link Base Ver.11.0                                                                                         |
+| Flexible Software Package (FSP)    | RZ FSP version 4.3.0                                                                                                                                                     |
+
+# 3. Peripheral Functions
+
+The basics of the operating modes, 12-bit successive approximation A/D converter (ADC12), interrupt
+controller unit (ICU), and general I/O ports are described in the RZ/T2L Group User's Manual.
+
+# 4. Hardware
+
+## 4.1 Hardware Configuration
+
+Figure 4.1 shows the hardware configuration.
+
+Figure 4.1 Hardware Configuration
+
+![Hardware_Configuration.png](./images/Hardware_Configuration.png)
+
+## 4.2 Pins
+
+Table 4.1 shows the pins and functions.
+
+Table 4.1 Pins and Functions
+
+| Pin name | Input/Output | Function      |
+| -------- | ------------ | ------------- |
+| AN000    | Input        | ADC Unit0 Ch0 |
+| P20_3    | Output       | User LED2     |
+| P20_4    | Output       | User LED5     |
+| P21_3    | Output       | User LED0     |
+| P21_6    | Output       | User LED4     |
+
+# 5. Software
+
+## 5.1 Operation Outline
+
+Table 5.1 Operation Outline presents a functional overview of the ADC sample program.
+
+Table 5.1 Operation Outline
+
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Key functions</td>
+<td>12-bit successive approximation A/D converter.</td>
+</tr>
+<tr>
+<td>ADC sampling and LED display</td>
+<td>
+<p>This ADC sample program displays the LED meter, based on the A/D conversion result.</p>
+<table>
+<thead>
+<tr>
+<th>Measurement target</th>
+<th>Operation of sample software</th>
+<th></th>
+<th></th>
+</tr>
+<tr>
+<th></th>
+<th>Analog Input pin</th>
+<th>A/D Start trigger</th>
+<th>How to wait for scan end.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>On board Potentiometer</td>
+<td>AN000</td>
+<td>Software trigger</td>
+<td>ADC0 scan end interrupt</td>
+</tr>
+</tbody>
+</table>
+<p>The LED display changes depending on the voltage.</p>
+<img alt="LED_display_changes.png" src="./images/LED_display_changes.png">
+<p>The sample program collects the ADC values of <code>ADC_SAMPLE_COUNT</code> times and averages them.</p>
+</td>
+</tr>
+<tr>
+<td>Clock</td>
+<td>ADC source clock = 25 MHz</td>
+</tr>
+</tbody>
+</table>
+
+## 5.2 System Block Diagram
+
+Figure 5.1 shows the software configuration of this sample program.
+
+Figure 5.1 Software Configuration
+
+![Software_Configuration.png](./images/Software_Configuration.png)
+
+## 5.3 Application
+
+### 5.3.1 Constants
+
+Table 5.2 shows the Constants.
+
+Table 5.2 Constants
+
+| Constant Name        | Setting Value | Description                                                                          |
+| -------------------- | ------------- | ------------------------------------------------------------------------------------ |
+| `ADC_LEVEL0`         | 820u          | Threshold equivalent to 0.36 V (1.8 V * 1/5)                                         |
+| `ADC_LEVEL1`         | 1639u         | Threshold equivalent to 0.72 V (1.8 V * 2/5)                                         |
+| `ADC_LEVEL2`         | 2458u         | Threshold equivalent to 1.08 V (1.8 V * 3/5)                                         |
+| `ADC_LEVEL3`         | 3277u         | Threshold equivalent to 1.44 V (1.8 V * 4/5)                                         |
+| `ADC_SAMPLE_COUNT`   | 5             | The number of data when calculating the average value. Please set the value of 3~18. |
+| `ADC_SAMPLE_MIN_VAL` | 0             | ADC value range (min)                                                                |
+| `ADC_SAMPLE_MAX_VAL` | 4095          | ADC value range (max)                                                                |
+
+### 5.3.2 Main function
+
+Figure 5.2 shown flowchart of the main function flowchart.
+
+Figure 5.2 FLOWCHAT（1/2）
+
+![FLOWCHAT_1of2.png](./images/FLOWCHAT_1of2.png)
+
+![FLOWCHAT_2of2.png](./images/FLOWCHAT_2of2.png)
+
+## 5.4 ADC functions
+
+Table 5.4 lists the ADC functions.
+For function details, refer to "RZ Flexible Software Package Documentation".
+
+Table 5.4 ADC Function list
+
+| Function                      | Description                                         |
+| ----------------------------- | --------------------------------------------------- |
+| `R_ADC_Open()`                | ADC open function                                   |
+| `R_ADC_ScanCfg()`             | Configures the ADC scan parameters                  |
+| `R_ADC_CallbackSet()`         | callback function                                   |
+| `R_ADC_ScanStart()`           | ADC start function                                  |
+| `R_ADC_ScanStop`              | ADC stop function                                   |
+| `R_ADC_StatusGet()`           | ADC status getting function                         |
+| `R_ADC_Read()`                | AD conversion results reading function              |
+| `R_ADC_Read32()`              | Reads conversion results as a 32-bit result         |
+| `R_ADC_SampleStateCountSet()` | Sets the sample state count for individual channels |
+| `R_ADC_InfoGet()`             | Read the result of the set channel                  |
+| `R_ADC_Close()`               | ADC close function                                  |
+
+## 5.5 Sample program build procedure
+
+### 5.5.1 EWARM
+
+1.  Start EWARM.
+2.  Select [File] - [Open Workspace] from the EWARM menu, and select [adc_rzt2l_rsk_ep.eww] in the project folder.
+3.  Start the Smart Configurator from [Tools].
+    -   The Smart Configurator must be registered in advance under [Tools] - [Configure Tools].
+    -   Menu Text: `FSP Smart Configurator`
+    -   Command: `$RASC_EXE_PATH$`
+    -   Argument: `--compiler IAR configuration.xml`
+    -   Initial Directory: `$PROJ_DIR$`
+4.  Specify the absolute installation path of [rasc.exe] in `RASC_EXE_PATH` in [buildinfo.ipcf].
+5.  Generate the code in the Smart Configurator.
+6.  Select [Project] - [Rebuild All] from the EWARM menu to build the project.
+
+### 5.5.2 e2 studio
+
+1.  Start e2 studio.
+2.  Select [File] - [Import] - [Existing Projects into Workspace] from the e2 studio menu.
+3.  Select [Select root directory], click the [Browse] button, and select the project folder.
+4.  Make sure that only one [Projects] checkbox is selected, and click the [Finish] button.
+5.  Generate the code in the Smart Configurator.
+6.  Select [Project] - [Build All] from the e2 studio menu to build the project.
+
+## 5.6 Execution procedure of sample program
+
+After executing the [5.5 Sample program build procedure](#55-sample-program-build-procedure),
+connect the target board and debugger correctly and perform the following operations.
+
+-   Since this sample program executes RAM, it is prohibited to press the "Reset" button during debugging.
+
+### 5.6.1 EWARM
+
+1.  Select [Project] - [Download and Debug] from the EWARM menu. 
+    The program will break at `main();` in `main.c`.
+2.  Select [Debug] - [Go] from the EWARM menu to run the application program.
+
+### 5.6.2 e2 studio
+
+1.  Select [Run] - [Debug Configurations] from the e2 studio menu.
+2.  Select [Renesas GDB Hardware Debugging] - [adc_rzt2l_rsk_ep Debug_Flat]. 
+    The program will break at `system_init();` in `startup_core.c`.
+3.  Click the [Resume] button. 
+    The program will break at `main();` in `main.c`.
+    Click the [Resume] button again to run the application program.

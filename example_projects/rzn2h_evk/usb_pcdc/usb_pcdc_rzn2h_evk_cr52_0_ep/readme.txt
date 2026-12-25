@@ -30,7 +30,6 @@
     - Miscellaneous
       : USB Micro-B cable (for J-Link OB)
       : USB Mini-B cable (for serial communication)
-      : IAR I-jet (for debugging in IAR EWARM)
       : USB Type-C cable supporting power delivery(PD) and 15V/3A DC (for power supply)
       : AC adapter for USB supporting 15V/3A
 
@@ -72,11 +71,11 @@
     (3) Connect the CN13 port on evaluation board to a power source using a USB Type-C cable for board
         power supply.
     (4) Slide SW1 "POWER_SW" from OFF to ON side to turn on the power supply for evaluation board.
-    (5) Connect the CN8 port on evaluation board to the PC using USB Mini-B cable for serial terminal
+    (5) Connect the CN8 port on evaluation board to the PC using USB Mini-B cable for USB serial
         communication (Tera Term).
 
 6. Verifying Operations:
-    1. After start debugging, connect CN8 USB Function port under Evaluation board to HOST PC.
+    1. After start debugging, connect CN8 USB Function port under Evaluation board to host PC.
 
     2. Execute TeraTerm, and click File -> New connection.
 
@@ -91,11 +90,11 @@
          Flow Control   :none
          Terminal delay :0 msec/char  /  0 msec/line
 
-    5. Push any key on HostPC, the caracter data is displayed on Terminal software.
+    5. Push any key on HostPC, the character data is displayed on Terminal software.
 
     - EWARM environment
 
-    1. Connect ICE and start EWARM.
+    1. Connect J-Link OB (CN26 USB Micro-B cable) to the PC and start EWARM.
 
     2. Open the sample project "usb_pcdc_rzn2h_evk_cr52_0_ep.eww".
 
@@ -107,13 +106,13 @@
         Argument           : "--compiler IAR configuration.xml"
         Initial Directory  : "$PROJ_DIR$"
 
-      - Specify the absolute installation path of [rase.exe] in "RASC_EXE_PATH" in [buildinfo.ipcf].
+      - Specify the absolute installation path of [rasc.exe] in "RASC_EXE_PATH" in [buildinfo.ipcf].
 
     4. Generate the code in the Smart Configurator.
 
     5. Select the "Rebuild All" item from the "Project" menu to rebuild the project.
 
-    6. While the board and I-jet are connected, click on the "Download and debug" button in the "Project" toolbar.
+    6. While the board and J-Link OB are connected, click on the "Download and debug" button in the "Project" toolbar.
        The program will break at the first code in "main".
 
     7. Press the "Go" button again to execute the program.
@@ -121,7 +120,7 @@
 
     - e²studio environment
 
-    1. Connect ICE and start e²studio.
+    1. Connect J-Link OB (CN26 USB Micro-B cable) to the PC and start e²studio.
 
     2. Import the sample project.
       - Select "File" -> "Import" -> General "Existing Projects into Workspace" from e²studio toolbar.

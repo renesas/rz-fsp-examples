@@ -4,9 +4,22 @@
 ***********************************************************************************************************************/
 
 1. Project Overview:
-    This sample program demonstrates how to use the UART module to send and receive messages via the terminal on the RZ/T2M
-    micro controller. The project initializes the UART with baud rate of 115200 bps. Open Serial Terminal with this baud rate 
-    value and transmit a 'Hello World' message to the terminal. It then enters a receive loop, waiting for user input.
+    [IAR project]
+    After debug connection to the RSK board, this sample program initializes the SCI0 as UART.
+    Note: This sample program performs to send and receive the character code to PC(terminal software) via COM port.
+    Set the serial port as follows.
+    Port           :(Connect RSK board to PC and select COM)
+    Baud rate       :115200
+    Data            :8bit
+    Parity          :none
+    Stop            :1bit
+    Flow control    :none
+
+    [e² studio project]
+    This sample program demonstrates how to use the UART module to send and receive messages via the terminal on the
+    RZ/T2M micro controller. The project initializes the UART with baud rate of 115200 bps. Open Serial Terminal with
+    this baud rate value and transmit a 'Hello World' message to the terminal. It then enters a receive loop, waiting
+    for user input.
     Any data received from the terminal is immediately echoed back.
 
     Any API or event failure message is displayed via RTT Viewer.
@@ -14,40 +27,139 @@
 2. Software Requirements:
     Renesas Flexible Software Package (FSP): Version 4.3.0
     e2 studio: Version 2026-10
+    FSP Smart Configurator: Version 2026-10
+    IAR: Version 9.60.3
     GCC ARM Embedded Toolchain: Version 13.3.1.arm-13-24
-    SEGGER J-Link RTT Viewer: Version 9.70
-    Terminal Console Application: Tera Term or a similar application
+    SEGGER J-Link RTT Viewer: Version 9.70 (e² studio project)
+    Terminal Console Application: Tera Term or a similar application (IAR project)
 
 3. Hardware Requirements:
-    RZ supported boards: RZ/T2M-RSK.
-    1 x RZ board.
-    1 x USB Type-C cable.
-    1 x USB Type-A to micro USB cable.
+    -   Target board
+        : Renesas Starter Kit+ for RZ/T2M
+
+    -   Target Core
+        : Cortex-R52 CPU0
+
+    -   Boot mode
+        : RAM execution
+
+    -   Miscellaneous
+        : USB Micro-B cable (for J-Link OB)
+        : USB Mini-B cable (for serial communication)
+        : IAR I-jet (for debugging in IAR EWARM)
+        : USB Type-C cable supporting 5VDC (for power supply)
+        : AC adapter for USB supporting 5VDC
 
 4. Hardware Configurations:
-    (1) Boot Mode:
-        16-bit bus boot mode (NOR flash).
-    (2) Set for DIP switches and jumpers as follow:
-    Hardware Connection:
-    
-        1. *External flash memory must be blank to start this sample program (RAM execution).
+    -   External flash memory must be blank to start this sample program (RAM execution).
         NOR flash memory on this board is blank, so set the operating mode switch for 16-bit bus boot mode (NOR flash).
         SW4.1 : ON
         SW4.2 : OFF
         SW4.3 : ON
         SW4.4 : ON
 
-        2. *This sample program runs on TCM and CPU frequency is set to 800MHz in the start up process.
+    -   This sample program runs on TCM and CPU frequency is set to 800MHz in the start up process.
         Therefore, the following settings (MDW = 1) are required.
-        SW4.5  : OFF
+        SW4.5 : OFF
 
-        3. *Use UART data for USB-to-serial conversion
-        CN16  : Connect PC to USB Mini-B port 
+    -   Jumper Setting
+        J9    : Jumper 1-2 short (When using I-jet)
+              : Jumper 1-2 open (When using J-Link OB)
+
+5. Hardware Connections:
+    -   Debugger Connection and Power Supply
+        For connection details, refer to Getting Started with Flexible Software Package (Document No. R01AN6434).
+    -   Serial Terminal Communication
+        Connect the CN16 port on the board to the PC using a USB Mini-B cable for serial terminal communication.
+
+6. Verifying Operations:
+    The details of the operation flow are shown below.
+
+    1.  Start the debugging and sample program as hal_entry().
+
+    2.  R_SCI_UART_Open() initializes SCI0 as UART settings.
+
+    3.  Send "Hello World\n" to the terminal software.
+
+    4.  After that, this sample program receives the character code entered from terminal software.
+
+        Also, when enter is pressed, echo back is performed.
+
+    -   EWARM environment
+
+    1.  Connect the debugger (I-jet) and start EWARM.
+
+    2.  Open the sample project "sci_uart_rzt2m_rsk_ep.eww".
+
+    3.  Start the Smart Configurator from [Tools].
+        The Smart Configurator must be registered in advance under [Tools]-[Configure Tools].
+
+        Menu Text          : "FSP Smart Configurator"
+        Command            : "$RASC_EXE_PATH$"
+        Argument           : "--compiler IAR configuration.xml"
+        Initial Directory  : "$PROJ_DIR$"
+
+    4.  Specify the absolute installation path of [rasc.exe] in "RASC_EXE_PATH" in [buildinfo.ipcf].
+
+    5.  Generate the code in the Smart Configurator.
+
+    6.  Select the "Rebuild All" item from the "Project" menu to rebuild the project.
+
+    7.  While the board and I-jet are connected, click on the "Download and debug" button in the "Project" toolbar.
+
+    8.  Press the "Go" button again to execute the program.
+
+    -   e² studio environment
+
+    1.  Connect the debugger (J-Link OB) and start e² studio.
+
+    2.  Import the sample project.
+        -   Select "File" -> "Import" -> General "Existing Projects into Workspace" from e² studio toolbar.
+        -   Check the "select root directory" and select sci_uart_rzt2m_rsk_ep and push "Finish".
+
+    3.  Generate the code in the Smart Configurator.
+        Click "Generate Project Content" under "configuration.xml".
+
+    4.  Select the "Build All" item from the "Project" menu to rebuild the project.
+
+    5.  While the board and J-Link OB are connected, in [Project Explorer] view,
+        right click the node of the project to be debugged and select [Debug As]->[Renesas GDB Hardware Debugging] menu.
+
+    6.  Click "Switch" in the "Confirm Perspective Switch" window.
+        The program will break at "system_init();"in startup_core.c .
+
+    7.  Press the "Resume" button.
+        The program will break at "main();"in main.c .
+
+    8.  Press the "Resume" button again to execute the application program.
+
+    The e² studio project uses the SEGGER J-Link RTT Viewer as its console. Open the RTT Viewer while the program
+    is running, then follow the messages and the menu of the program.
 
 Note:
-1. Segger RTT block address may be needed to download and observe EP operation using a hex file with RTT-Viewer.
-   RTT Block address for hex file committed in repository are as follows:
-   a. e2studio: 0x30180000
- 
-2. If an EP is modified, compiled, and downloaded please find the block address (for the variable in RAM called _SEGGER_RTT) 
-   in .map file generated in the build configuration folder (Debug/Release).
+1.  Set the configuration of Terminal Emulator (Tera Term) as follows (IAR project):
+    Port: is COM port provided by the RZ board.
+    Speed: 115200 bps
+    Data: 8 bit
+    Parity: none
+    Stop bits: 1 bit
+    Flow control: none
+
+2.  (e² studio environment only)
+    After building the project, the build completes normally, but there are times when warning markers such as "Cannot
+    resolve symbol '****'" do not disappear.
+    In that case, there is no problem in debugging as it is.
+    If you want to remove the warning mark, after right-clicking "sci_uart_rzt2m_rsk_ep" in Project Explorer, it can be
+    deleted by "Index" > "Rebuild".
+
+3.  Since this sample program executes RAM, it is prohibited to press the "Reset" button during debugging.
+
+4.  For details on how to install and use tools, refer to the document
+    "Getting Started with Flexible Software Package(Documentation No:R01AN6434)".
+
+5.  (e² studio project only)
+    SEGGER RTT block address may be needed to download and observe EP operation using a hex file with RTT Viewer.
+    RTT block address for the hex file committed in the repository is as follows:
+        e2studio: 0x30180000
+    If an EP is modified, compiled, and downloaded, please find the block address (for the variable in RAM called
+    _SEGGER_RTT) in the .map file generated in the build configuration folder (Debug/Release).

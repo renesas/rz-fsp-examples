@@ -126,8 +126,6 @@ void hal_entry(void)
     /* GTPR Register Compare Match Interrupt request is disabled */
     R_GPT1->GTINTAD_b.GTINTPR = 0;
 
-    __asm volatile ("cpsie i"); 
-    
     err = R_DSMIF_ErrorStatusGet(&g_dsmif0_ctrl, &main_dsmif_error_status);
     handle_error(err);
 

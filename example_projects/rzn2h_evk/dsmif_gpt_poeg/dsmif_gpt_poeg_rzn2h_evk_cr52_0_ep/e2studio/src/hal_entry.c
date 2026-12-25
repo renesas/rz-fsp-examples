@@ -123,8 +123,6 @@ void hal_entry(void)
     /* GTPR Register Compare Match Interrupt request is disabled */
     R_GPT01_0->GTINTAD_b.GTINTPR = 0;
 
-    __enable_irq();
-
     err = R_DSMIF_ErrorStatusGet(&g_dsmif0_ctrl, &main_dsmif_error_status);
     handle_error(err);
 

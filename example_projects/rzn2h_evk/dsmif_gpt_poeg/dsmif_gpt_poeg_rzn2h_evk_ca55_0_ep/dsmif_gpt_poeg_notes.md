@@ -304,7 +304,7 @@ connect the target board and debugger correctly and perform the following operat
 - Since this sample program executes RAM, it is prohibited to press the "Reset" button during
   debugging.
 
-1. Turn on the board.
+1. Connect CN26 on the board and the USB connector of the host PC with a USB Micro-B cable (J-Link OB), and turn on the board.
 2. Connect CN27 on the board and the USB connector of the host PC with a USB mini B cable.
 3. Confirm the board is recognized as a COM port by the host PC.
 4. Start the terminal software on the host PC and select the COM port recognized in (3).

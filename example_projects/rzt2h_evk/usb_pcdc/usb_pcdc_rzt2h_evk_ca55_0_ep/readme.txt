@@ -5,8 +5,7 @@
 
 1. Project Overview:
     After start debugging, connect CN79 USBF port under Evaluation board to HOST PC.
-    Push any key on HostPC, the caracter data is desplayed on Terminal software.
-
+    Push any key on HostPC, the character data is displayed on Terminal software.
 
 2. Software Requirements:
     Renesas Flexible Software Package (FSP): Version 4.3.0
@@ -16,140 +15,128 @@
     GCC ARM A-Profile (AArch64 bare-metal): Version 13.2 rel1
     Terminal Console Application: Tera Term or a similar application
 
-
 3. Hardware Requirements:
-    - Target board
-      : RZ/T2H Evaluation board
+    -   Target board
+        : RZ/T2H Evaluation board
 
-    - Target Core
-      : Cortex-A55 Core0
+    -   Target Core
+        : Cortex-A55 Core0
 
-    - Boot mode
-      : RAM execution
+    -   Boot mode
+        : RAM execution
 
-    - Miscellaneous
-      : USB Micro-B cable (for J-Link OB)
-      : USB Mini-B cable (for serial communication)
-      : IAR I-jet (for debugging in IAR EWARM)
-      : USB Type-C cable supporting power delivery(PD) and 15V/3A DC (for power supply)
-      : AC adapter for USB supporting 15V/3A
-
+    -   Miscellaneous
+        : USB Micro-B cable (for J-Link OB)
+        : USB Mini-B cable (for serial communication)
+        : IAR I-jet (for debugging in IAR EWARM)
+        : USB Type-C cable supporting power delivery(PD) and 15V/3A DC (for power supply)
+        : AC adapter for USB supporting 15V/3A
+        : USB Mini-B cable (for connection to the host PC)
 
 4. Hardware Configurations:
-    - The operating mode of the RZ/T2H : xSPI1 boot mode (x1 boot serial flash)
-      SW14.1 : ON
-      SW14.2 : OFF
-      SW14.3 : ON
-      SW14.6 : OFF
+    -   The operating mode of the RZ/T2H : xSPI1 boot mode (x1 boot serial flash)
+        SW14.1  : ON
+        SW14.2  : OFF
+        SW14.3  : ON
+        SW14.6  : OFF
 
-    - CPU0 ATCM wait cycle = 1 wait cycle
-      SW14.4 : OFF
+    -   CPU0 ATCM wait cycle = 1 wait cycle
+        SW14.4  : OFF
 
-    - Use UART data for USB-to-serial conversion
-      SW4.5  : ON
-      SW4.6  : OFF
-      SW4.7  : ON
-      SW4.8  : OFF
+    -   Use UART data for USB-to-serial conversion
+        SW4.5   : ON
+        SW4.6   : OFF
+        SW4.7   : ON
+        SW4.8   : OFF
 
-    - Use USB Function(CN79)
-      SW 1.5  : ON
-      SW 7.7  : OFF
-      SW 7.8  : ON
-      SW 7.9  : OFF
-      SW 7.10 : ON
-
+    -   Use USB Function(CN79)
+        SW 1.5  : ON
+        SW 7.7  : OFF
+        SW 7.8  : ON
+        SW 7.9  : OFF
+        SW 7.10 : ON
 
 5. Hardware Connections:
-    (1) Connect the CN14 port on evaluation board to the PC using USB Micro-B cable for debugging.
-    (2) Connect the CN34 port on evaluation board to the PC using USB Mini-B cable for serial terminal
-        communication (Tera Term).
-    (3) Connect the CN46 port on evaluation board to a power source using a USB Type-C cable for board
-        power supply.
-    (4) Slide SW16 "POWER_SW" from OFF to ON side to turn on the power supply for evaluation board.
-    (5) After start debugging, connect CN79 USBF port under Evaluation board to HOST PC.
-
+    -   Debugger Connection and Power Supply
+        For connection details, refer to Getting Started with Flexible Software Package (Document No. R01AN6434).
+    -   Serial Terminal Communication
+        Connect the CN34 port on the board to the PC using a USB Mini-B cable for serial terminal communication.
+    -   Connect the host PC to the USB Function Port (CN79).
 
 6. Verifying Operations:
-    1. After start debugging, connect CN79 USBF port under Evaluation board to HOST PC.
+    1.  After start debugging, connect CN79 USBF port under Evaluation board to HOST PC.
 
-    2. Execute TeraTerm, and click File -> New connection.
+    2.  Execute TeraTerm, and click File -> New connection.
 
-    3. Select the "Serial" and Choose Port:COMx: USB Serial Device(COMx).
+    3.  Select the "Serial" and Choose Port:COMx: USB Serial Device(COMx).
 
-    4. Click Setup -> Serial port, and set parameter bellow:
-       Port           :COMx
-       Baud rate      :9600
-       Data           :8bit
-       Parity         :none
-       Stop           :1bit
-       Flow Control   :none
-       Terminal delay :0 msec/char  /  0 msec/line
+    4.  Click Setup -> Serial port, and set parameter bellow:
+        Port           :COMx
+        Baud rate      :9600
+        Data           :8bit
+        Parity         :none
+        Stop           :1bit
+        Flow Control   :none
+        Terminal delay :0 msec/char  /  0 msec/line
 
-    5. Push any key on HostPC, the caracter data is desplayed on Terminal software.
+    5.  Push any key on HostPC, the character data is displayed on Terminal software.
 
-    - EWARM environment
+    -   EWARM environment
 
-    1. Connect ICE and start EWARM.
+    1.  Connect ICE and start EWARM.
 
-    2. Select [File]-[Open Workspace] from the EWARM menu,
-       and open "usb_pcdc_rzt2h_evk_ca55_0_ep.eww" in the project folder.
+    2.  Select [File]-[Open Workspace] from the EWARM menu,
+        and open "usb_pcdc_rzt2h_evk_ca55_0_ep.eww" in the project folder.
 
-    3. Start the Smart Configurator from [Tools].
-       The Smart Configurator must be registered in advance under [Tools]-[Configure Tools].
+    3.  Start the Smart Configurator from [Tools].
+        The Smart Configurator must be registered in advance under [Tools]-[Configure Tools].
 
-       Menu Text          : "FSP Smart Configurator"
-       Command            : "$RASC_EXE_PATH$"
-       Argument           : "--compiler IAR configuration.xml"
-       Initial Directory  : "$PROJ_DIR$"
+        Menu Text           : "FSP Smart Configurator"
+        Command             : "$RASC_EXE_PATH$"
+        Argument            : "--compiler IAR configuration.xml"
+        Initial Directory   : "$PROJ_DIR$"
 
-    4. Specify the absolute installation path of [rase.exe] in "RASC_EXE_PATH" in
-       [buildinfo.ipcf].
+    4.  Specify the absolute installation path of [rasc.exe] in "RASC_EXE_PATH" in [buildinfo.ipcf].
 
-    5. Select [Project]-[Rebuild All] from the EWARM menu.
+    5.  Generate the code in the Smart Configurator.
 
-    6. Select [Project]-[Download and Debug] from the EWARM menu.
+    6.  Select the "Rebuild All" item from the "Project" menu to rebuild the project.
 
-    7. Select [Debug]-[Go] from the EWARM menu to run the program.
+    7.  While the board and I-jet are connected, click on the "Download and debug" button in the "Project" toolbar.
 
-    - e²studio environment
+    8.  Press the "Go" button again to execute the program.
 
-    1. Connect ICE and start e²studio.
+    -   e²studio environment
 
-    2. Import the sample project.
-       - Select "File" -> "Import" -> General "Existing Projects into Workspace" from e²studio
-         toolbar.
-       - Check the "select root directory" and select usb_pcdc_rzt2h_evk_ca55_0_ep and push "Finish".
+    1.  Connect ICE and start e²studio.
 
-    3. Generate the code in the Smart Configurator.
-       Click "Generate Project Content" under "configuration.xml".
+    2.  Import the sample project.
+        -   Select "File" -> "Import" -> General "Existing Projects into Workspace" from e²studio toolbar.
+        -   Check the "select root directory" and select usb_pcdc_rzt2h_evk_ca55_0_ep and push "Finish".
 
-    4. Right click the "usb_pcdc_rzt2h_evk_ca55_0_ep" node and select [Build Project] to build the
-       project.
+    3.  Generate the code in the Smart Configurator.
+        Click "Generate Project Content" under "configuration.xml".
 
-    5. While the board and J-LINK are connected, in [Project Explorer] view,
-       right click the "usb_pcdc_rzt2h_evk_ca55_0_ep" node and select
-       [Debug As]->[Renesas GDB Hardware Debugging] menu.
+    4.  Right click the node of the project and select [Build Project] to build the project.
 
-    6. Click "Yes" in the "Proceed with launch?" window.
+    5.  While the board and J-LINK are connected, in [Project Explorer] view,
+        right click the node of the project to be debugged and select [Debug As]->[Renesas GDB Hardware Debugging] menu.
 
-    7. Click "Switch" in the "Confirm Perspective Switch" window.
+    6.  Click "Switch" in the "Confirm Perspective Switch" window.
+        The program will break at "system_init();" in startup_core.c .
 
-    8. The program will break at "system_init();"in startup_core.c of
-       "usb_pcdc_rzt2h_evk_ca55_0_ep".
-       Press the "Resume" button.
+    7.  Press the "Resume" button.
+        The program will break at "main();" in main.c .
 
-    9. The program will break at "hal_entry();"in main.c of "usb_pcdc_rzt2h_evk_ca55_0_ep".
-       Press the "Resume" button.
-
+    8.  Press the "Resume" button again to execute the application program.
 
 Note:
-1. Set the configuration of Terminal Emulator (Tera Term) as follows:
-   Port: is COM port provided by the RZ board.
-   Speed: 115200 bps
-   Data: 8 bit
-   Parity: none
-   Stop bits: 1 bit
-   Flow control: none
+1.  Set the configuration of Terminal Emulator (Tera Term) as follows:
+    Port: is COM port provided by the RZ board.
+    Speed: 115200 bps
+    Data: 8 bit
+    Parity: none
+    Stop bits: 1 bit
+    Flow control: none
 
-2. Since this sample program executes RAM, it is prohibited to press the "Reset" button during
-   debugging.
+2.  Since this sample program executes RAM, it is prohibited to press the "Reset" button during debugging.

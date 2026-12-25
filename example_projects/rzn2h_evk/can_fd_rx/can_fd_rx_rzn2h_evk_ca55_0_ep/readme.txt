@@ -37,7 +37,6 @@
     -   Miscellaneous
         : USB Micro-B cable (for J-Link OB)
         : USB Mini-B cable (for serial communication)
-        : IAR I-jet (for debugging in IAR EWARM)
         : USB Type-C cable supporting power delivery(PD) and 15V/3A DC (for power supply)
         : AC adapter for USB supporting 15V/3A
 
@@ -63,11 +62,13 @@
         DSW5.2  : OFF
 
 5. Hardware Connections:
-    -   Debugger Connection and Power Supply
-        For connection details, refer to Getting Started with Flexible Software Package (Document No. R01AN6434).
-    -   Serial Terminal Communication
-        Connect the CN27 port on the board to the PC using a USB Mini-B cable for serial terminal communication.
-    -   Connect the two boards with a CN35.
+    (1) Connect the CN26 port on evaluation board to the PC using USB Micro-B cable for debugging.
+    (2) Connect the CN27 port on evaluation board to the PC using USB Mini-B cable for serial terminal
+        communication (Tera Term).
+    (3) Connect the CN13 port on evaluation board to a power source using a USB Type-C cable for board
+        power supply.
+    (4) Slide SW1 "POWER_SW" from OFF to ON side to turn on the power supply for evaluation board.
+    (5) Connect the two boards with a CN35.
         TX side -   RX side
         --------------------
         CN35.1  -   CN35.1
@@ -91,7 +92,7 @@
 
     -   EWARM environment
 
-    1.  Connect ICE and start EWARM.
+    1.  Connect the CN26 port on the evaluation board to the PC using a USB Micro-B cable (J-Link OB) and start EWARM.
 
     2.  Select [File]-[Open Workspace] from the EWARM menu,
         and open "can_fd_rzn2h_evk_ca55_0_ep.eww" in the project folder.
@@ -114,7 +115,7 @@
 
     -   e²studio environment
 
-    1.  Connect ICE and start e²studio.
+    1.  Connect J-Link OB (CN26 USB Micro-B) and start e²studio.
 
     2.  Import the sample project.
         -   Select "File" -> "Import" -> General "Existing Projects into Workspace" from e²studio toolbar.

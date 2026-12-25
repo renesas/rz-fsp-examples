@@ -37,5 +37,5 @@ usb_er_t usb_apl_snd_msg (uint8_t id, usb_msg_t * mess);
 void usb_apl_callback (usb_event_info_t * p_api_event, usb_hdl_t cur_task, usb_onoff_t usb_state);
 
 /******************************************************************************
- End  Of File
+ End of file
  ******************************************************************************/

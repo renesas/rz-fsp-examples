@@ -4,11 +4,9 @@
 ***********************************************************************************************************************/
 
 1. Project Overview:
-    Note : Befor start debugging, connect CN8 USBF port under Evaluation board to HOST PC.
-
     After debug connection to Evaluation board, this sample program initializes the USB.
     Evaluation board works as USB memory device with 64KB capacity.
-    * When you detach Evaluation board , please perform the operation to eject the memory.
+    * When you detach Evaluation board , please perform the operation to eject the memory first.
 
 2. Software Requirements:
     Renesas Flexible Software Package (FSP): Version 4.3.0
@@ -31,7 +29,6 @@
     -   Miscellaneous
         : USB Micro-B cable (for J-Link OB)
         : USB Mini-B cable (for serial communication)
-        : IAR I-jet (for debugging in IAR EWARM)
         : USB Type-C cable supporting power delivery(PD) and 15V/3A DC (for power supply)
         : AC adapter for USB supporting 15V/3A
 
@@ -65,11 +62,13 @@
         DSW14.6 : OFF
 
 5. Hardware Connections:
-    -   Debugger Connection and Power Supply
-        For connection details, refer to Getting Started with Flexible Software Package (Document No. R01AN6434).
-    -   Serial Terminal Communication
-        Connect the CN27 port on the board to the PC using a USB Mini-B cable for serial terminal communication.
-    -   Connect the host PC to the USB Function (CN8).
+    (1) Connect the CN26 port on evaluation board to the PC using USB Micro-B cable for debugging.
+    (2) Connect the CN27 port on evaluation board to the PC using USB Mini-B cable for serial terminal
+        communication (Tera Term).
+    (3) Connect the CN13 port on evaluation board to a power source using a USB Type-C cable for board
+        power supply.
+    (4) Slide SW1 "POWER_SW" from OFF to ON side to turn on the power supply for evaluation board.
+    (5) Connect the CN8 port on evaluation board to the PC using USB Mini-B cable for USB function.
 
 6. Verifying Operations:
     The details of the operation flow are shown below.
@@ -93,7 +92,7 @@
 
     -   EWARM environment
 
-    1.  Connect ICE and start EWARM.
+    1.  Connect J-Link OB (CN26 USB Micro-B cable) to the PC and start EWARM.
 
     2.  Select [File]-[Open Workspace] from the EWARM menu,
         and open "usb_pmsc_rzn2h_evk_ca55_0_ep.eww" in the project folder.
@@ -116,7 +115,7 @@
 
     -   e²studio environment
 
-    1.  Connect ICE and start e²studio.
+    1.  Connect J-Link OB (CN26 USB Micro-B cable) to the PC and start e²studio.
 
     2.  Import the sample project.
         -   Select "File" -> "Import" -> General "Existing Projects into Workspace" from e²studio toolbar.

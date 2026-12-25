@@ -116,8 +116,6 @@ void PCIe_rc_function_test(void)
     R_CMTW_InfoGet(&g_timer0_ctrl, &p_timer_info);
     g_us_counter_time = 1000000 / (double)p_timer_info.clock_frequency;
 
-    __enable_irq();
-
     fsp_pack_version_t version = {RESET_VALUE};
 
     /* Get the FSP version */

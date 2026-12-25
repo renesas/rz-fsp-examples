@@ -45,8 +45,6 @@ static float hypotenuse = 0;
  **********************************************************************************************************************/
 void hal_entry(void)
 {
-    /* Enable interrupt. */
-    __enable_irq();
 
     /* UART open */
     fsp_err_t err = R_SCI_UART_Open(&g_uart0_ctrl, &g_uart0_cfg);

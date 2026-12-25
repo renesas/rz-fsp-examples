@@ -5,46 +5,174 @@
 
 1. Project Overview:
     This example project demonstrates the use of the Real-Time Clock (RTC) on the
-    RZ/T2H microprocessor. It initializes the RTC module with a start calendar time and enables.
+    RZ/T2H microprocessor. It initializes the RTC module with a start calendar time and enables
     a 1-second periodic interrupt. On each periodic interrupt, the current calendar time is read
-    and displayed via the RTT Viewer.
-    A hardware alarm is configured to trigger when the hour and minute match and
-    the current day-of-week is enabled. Any API failure is also displayed on the console.
+    and displayed on the terminal software or J-Link RTT Viewer.
+    (e²studio environment only) A hardware alarm is configured to trigger when the hour and minute
+    match and the current day-of-week is enabled.
+    Any API failure is also displayed on the console.
+
 
 2. Software Requirements:
     Renesas Flexible Software Package (FSP): Version 4.3.0
     e2 studio: Version 2026-10
+    FSP Smart Configurator: Version 2026-10
+    IAR: Version 9.60.3
     GCC ARM Embedded Toolchain: Version 13.3.1.arm-13-24
-    SEGGER J-Link RTT Viewer: Version 9.70
+    SEGGER J-Link RTT Viewer: Version 9.70 (e²studio environment)
+    Terminal Console Application: Tera Term or a similar application (EWARM environment)
+
 
 3. Hardware Requirements:
-    RZ supported boards: RZ/T2H-EVK.
-    1 x RZ board.
-    1 x USB Type-C cable.
-    1 x USB Type-A to micro USB cable.
+    - Target board
+      : RZ/T2H Evaluation board
+
+    - Target Core
+      : Cortex-R52 CPU0
+
+    - Boot mode
+      : RAM execution
+
+    - Miscellaneous
+      : USB Micro-B cable (for J-Link OB)
+      : USB Mini-B cable (for serial communication, EWARM environment)
+      : IAR I-jet (for debugging in IAR EWARM)
+      : USB Type-C cable supporting power delivery(PD) and 15V/3A DC (for power supply)
+      : AC adapter for USB supporting 15V/3A
+
 
 4. Hardware Configurations:
-    (1) Boot Mode:
-        xSPI1 boot mode (x1 boot serial flash).
-    (2) Set for DIP switches and jumpers as follow.
-        - The operating mode of the RZ/T2H : xSPI1 boot mode (x1 boot serial flash)
-          SW14.1 : ON
-          SW14.2 : OFF
-          SW14.3 : ON
-          SW14.6 : OFF
+    - The operating mode of the RZ/T2H : xSPI1 boot mode (x1 boot serial flash)
+      SW14.1 : ON
+      SW14.2 : OFF
+      SW14.3 : ON
+      SW14.6 : OFF
 
-        - CPU0 ATCM wait cycle = 1 wait cycle
-          SW14.4 : OFF
+    - CPU0 ATCM wait cycle = 1 wait cycle
+      SW14.4 : OFF
+
+    - Use UART data for USB-to-serial conversion (EWARM environment)
+      SW8.5  : ON
+      SW8.6  : OFF
+      SW8.7  : ON
+      SW8.8  : OFF
+
+    - Debugging function selection
+      CN62   : Short (When using IAR I-jet, EWARM environment)
+             : Open  (When using J-Link OB, e²studio environment)
+
 
 5. Hardware Connections:
-    (1) Connect the CN14 port on evaluation board to the PC using USB Micro-B cable for debugging.
-    (2) Connect the CN46 port on evaluation board to a power source using a USB Type-C cable for board power supply.
-    (3) Slide SW16 "POWER_SW" from OFF to ON side to turn on the power supply for evaluation board.
+    (1) Connect IAR I-jet to the CN61 (MIPI-20) or CN60 (MIPI-10) connector on evaluation board and to
+        the PC for debugging (EWARM environment).
+    (2) Connect the CN14 port on evaluation board to the PC using USB Micro-B cable for debugging with
+        J-Link OB (e²studio environment).
+    (3) Connect the CN34 port on evaluation board to the PC using USB Mini-B cable for serial terminal
+        communication (Tera Term) (EWARM environment).
+    (4) Connect the CN46 port on evaluation board to a power source using a USB Type-C cable for board
+        power supply.
+    (5) Slide SW16 "POWER_SW" from OFF to ON side to turn on the power supply for evaluation board.
+
+
+6. Verifying Operations:
+    The details of the operation flow are shown below.
+
+    1. Start the debugging and sample program as hal_entry().
+
+    2. R_RTC_Open() initializes the RTC settings.
+
+    3. R_RTC_CalendarTimeSet() is executed, and the RTC starts with the start calendar time.
+
+    4. (e²studio environment only) R_RTC_CalendarAlarmSet() sets the hardware alarm.
+
+    5. R_RTC_PeriodicIrqRateSet() sets the periodic interrupt rate to 1 second.
+
+    6. On each periodic interrupt, R_RTC_CalendarTimeGet() reads the current time, and the time is
+       printed every second.
+
+    The log is displayed as follows.
+      - EWARM environment    : on the terminal software (Tera Term) via CN34 (COM port).
+      - e²studio environment : on J-Link RTT Viewer (see Note 2).
+
+    - EWARM environment
+
+    1. Connect IAR I-jet to the CN61 (MIPI-20) or CN60 (MIPI-10) connector on evaluation board and start
+       EWARM.
+
+    2. Select [File]-[Open Workspace] from the EWARM menu,
+       and open "rtc_rzt2h_evk_cr52_0_ep.eww" in the "iar" folder of the project.
+
+    3. Start the Smart Configurator from [Tools].
+       - The Smart Configurator must be registered in advance under [Tools]-[Configure Tools].
+
+         Menu Text          : "FSP Smart Configurator"
+         Command            : "$RASC_EXE_PATH$"
+         Argument           : "--compiler IAR configuration.xml"
+         Initial Directory  : "$PROJ_DIR$"
+
+       - Specify the absolute installation path of [rasc.exe] in "RASC_EXE_PATH" in [buildinfo.ipcf].
+
+    4. Click "Generate Project Content" in the Smart Configurator to generate the code.
+
+    5. Select [Project]-[Rebuild All] from the EWARM menu.
+
+    6. Select [Project]-[Download and Debug] from the EWARM menu.
+
+    7. Select [Debug]-[Go] from the EWARM menu to run the program.
+
+    - e²studio environment
+
+    1. Connect the CN14 port (J-Link OB) on evaluation board to the PC and start e²studio.
+
+    2. Import the sample project.
+       - Select "File" -> "Import" -> General "Existing Projects into Workspace" from e²studio
+         toolbar.
+       - Check the "select root directory" and select rtc_rzt2h_evk_cr52_0_ep ("e2studio" folder) and push
+         "Finish".
+
+    3. Generate the code in the Smart Configurator.
+       Click "Generate Project Content" under "configuration.xml".
+
+    4. Select the "Build All" item from the "Project" menu to build the project.
+
+    5. While the board and J-Link OB are connected, in [Project Explorer] view,
+       right click the node of the project to be debugged and select
+       [Debug As]->[Renesas GDB Hardware Debugging] menu.
+
+    6. Press the "Resume" button.
+       The program will break at "hal_entry();" in main.c .
+
+    7. Press the "Resume" button again to execute the application program.
+
+    8. Start J-Link RTT Viewer to observe the log (see Note 2).
+
 
 Note:
-1. Segger RTT block address may be needed to download and observe EP operation using a hex file with RTT-Viewer.
+1. (EWARM environment only)
+   Set the configuration of Terminal Emulator (Tera Term) as follows:
+   Port: is COM port provided by the RZ board.
+         (When connected to a PC via a USB serial port, you will see two COM ports.
+         Connect to the higher numbered COM port of the two ports.)
+   Speed: 115200 bps
+   Data: 8 bit
+   Parity: none
+   Stop bits: 1 bit
+   Flow control: none
+
+2. (e²studio environment only)
+   Segger RTT block address may be needed to download and observe EP operation using a hex file
+   with RTT-Viewer.
    RTT Block address for hex file committed in repository are as follows:
    a. e2studio: 0x10180000
+   If an EP is modified, compiled, and downloaded please find the block address (for the variable
+   in RAM called _SEGGER_RTT) in .map file generated in the build configuration folder (Debug/Release).
 
-2. If an EP is modified, compiled, and downloaded please find the block address (for the variable in RAM called
-   _SEGGER_RTT) in .map file generated in the build configuration folder (Debug/Release).
+3. (e²studio environment only)
+   After building the project, the build completes normally, but there are times when warning
+   markers such as "Cannot resolve symbol '****'" do not disappear.
+   In that case, there is no problem in debugging as it is.
+   If you want to remove the warning mark, after right-clicking "rtc_rzt2h_evk_cr52_0_ep" in
+   Project Explorer, it can be deleted by "Index" > "Rebuild".
+
+4. Since this sample program executes RAM, it is prohibited to press the "Reset" button during
+   debugging.

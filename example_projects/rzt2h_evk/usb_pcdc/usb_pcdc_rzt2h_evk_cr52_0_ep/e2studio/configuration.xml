@@ -1613,6 +1613,22 @@
     <node id="board.clock.clma6.cmph" mul="1023" option="_edit"/>
   </raClockConfiguration>
   <raComponentSelection>
+    <component apiversion="" class="CMSIS" condition="" group="CMSIS6" subgroup="CoreM" variant="" vendor="Arm" version="4.3.0">
+      <description>Arm CMSIS Version 6 - Core</description>
+      <originalPack>Arm.CMSIS6.4.3.0.pack</originalPack>
+    </component>
+    <component apiversion="" class="BSP" condition="" group="rzt2h" subgroup="device" variant="R9A09G077M44GBG" vendor="Renesas" version="4.3.0">
+      <description>Board support package for R9A09G077M44GBG</description>
+      <originalPack>Renesas.RZT_mcu_rzt2h.4.3.0.pack</originalPack>
+    </component>
+    <component apiversion="" class="BSP" condition="" group="rzt2h" subgroup="device" variant="" vendor="Renesas" version="4.3.0">
+      <description>Board support package for RZT2H</description>
+      <originalPack>Renesas.RZT_mcu_rzt2h.4.3.0.pack</originalPack>
+    </component>
+    <component apiversion="" class="BSP" condition="" group="rzt2h" subgroup="fsp" variant="" vendor="Renesas" version="4.3.0">
+      <description>Board support package for RZT2H - FSP Data</description>
+      <originalPack>Renesas.RZT_mcu_rzt2h.4.3.0.pack</originalPack>
+    </component>
     <component apiversion="" class="Common" condition="" group="all" subgroup="fsp_common" variant="" vendor="Renesas" version="4.3.0">
       <description>Board Support Package Common Files</description>
       <originalPack>Renesas.RZ.4.3.0.pack</originalPack>
@@ -1621,8 +1637,16 @@
       <description>Board Support Package Common Files</description>
       <originalPack>Renesas.RZT.4.3.0.pack</originalPack>
     </component>
+    <component apiversion="" class="BSP" condition="" group="rzt" subgroup="Memory" variant="" vendor="Renesas" version="4.3.0">
+      <description>Memory Config Checking</description>
+      <originalPack>Renesas.RZT.4.3.0.pack</originalPack>
+    </component>
     <component apiversion="" class="HAL Drivers" condition="" group="rzt" subgroup="r_ioport" variant="" vendor="Renesas" version="4.3.0">
       <description>I/O Port</description>
+      <originalPack>Renesas.RZT.4.3.0.pack</originalPack>
+    </component>
+    <component apiversion="" class="HAL Drivers" condition="" group="rzt" subgroup="r_sci_uart" variant="" vendor="Renesas" version="4.3.0">
+      <description>SCI UART</description>
       <originalPack>Renesas.RZT.4.3.0.pack</originalPack>
     </component>
     <component apiversion="" class="HAL Drivers" condition="" group="rzt" subgroup="r_usb_basic" variant="" vendor="Renesas" version="4.3.0">
@@ -1633,33 +1657,9 @@
       <description>USB Peripheral Communications Device Class</description>
       <originalPack>Renesas.RZT.4.3.0.pack</originalPack>
     </component>
-    <component apiversion="" class="BSP" condition="" group="rzt" subgroup="Memory" variant="" vendor="Renesas" version="4.3.0">
-      <description>Memory Config Checking</description>
-      <originalPack>Renesas.RZT.4.3.0.pack</originalPack>
-    </component>
-    <component apiversion="" class="BSP" condition="" group="rzt2h" subgroup="device" variant="" vendor="Renesas" version="4.3.0">
-      <description>Board support package for RZT2H</description>
-      <originalPack>Renesas.RZT_mcu_rzt2h.4.3.0.pack</originalPack>
-    </component>
-    <component apiversion="" class="BSP" condition="" group="rzt2h" subgroup="device" variant="R9A09G077M44GBG" vendor="Renesas" version="4.3.0">
-      <description>Board support package for R9A09G077M44GBG</description>
-      <originalPack>Renesas.RZT_mcu_rzt2h.4.3.0.pack</originalPack>
-    </component>
-    <component apiversion="" class="BSP" condition="" group="rzt2h" subgroup="fsp" variant="" vendor="Renesas" version="4.3.0">
-      <description>Board support package for RZT2H - FSP Data</description>
-      <originalPack>Renesas.RZT_mcu_rzt2h.4.3.0.pack</originalPack>
-    </component>
     <component apiversion="" class="BSP" condition="" group="Board" subgroup="rzt2h_evb" variant="ram_execution" vendor="Renesas" version="4.3.0">
       <description>RZT2H Evaluation Board Support Files (RAM execution without flash memory)</description>
       <originalPack>Renesas.RZT_board_rzt2h_evb.4.3.0.pack</originalPack>
-    </component>
-    <component apiversion="" class="HAL Drivers" condition="" group="rzt" subgroup="r_sci_uart" variant="" vendor="Renesas" version="4.3.0">
-      <description>SCI UART</description>
-      <originalPack>Renesas.RZT.4.3.0.pack</originalPack>
-    </component>
-    <component apiversion="" class="CMSIS" condition="" group="CMSIS6" subgroup="CoreM" variant="" vendor="Arm" version="4.3.0">
-      <description>Arm CMSIS Version 6 - Core</description>
-      <originalPack>Arm.CMSIS6.4.3.0.pack</originalPack>
     </component>
   </raComponentSelection>
   <raElcConfiguration/>
@@ -1732,7 +1732,6 @@
       <property id="module.driver.rzt.basic.name" value="g_basic0"/>
       <property id="module.driver.rzt.usb_basic.usb_mode" value="module.driver.rzt.usb_basic.usb_mode.host"/>
       <property id="module.driver.rzt.usb_basic.usb_speed" value="module.driver.rzt.usb_basic.usb_speed.hs"/>
-      <property id="module.driver.rzt.usb_basic.usb_classtype" value="module.driver.rzt.usb_basic.usb_classtype.pcdc"/>
       <property id="module.driver.rzt.usb_basic.p_usb_reg" value="g_usb_descriptor"/>
       <property id="module.driver.rzt.usb_basic.complience_cb" value="NULL"/>
       <property id="module.driver.rzt.usb_basic.ipl" value="board.icu.common.irq.priority12"/>
@@ -1764,6 +1763,7 @@
       <property id="module.driver.rzt.uart.rs485.de_polarity" value="module.driver.rzt.uart.rs485.de_polarity.high"/>
       <property id="module.driver.rzt.uart.rs485.de_assertion_time" value="1"/>
       <property id="module.driver.rzt.uart.rs485.de_negation_time" value="1"/>
+      <property id="module.driver.rzt.uart.tei_synchronization_delay_cycles" value="0"/>
       <property id="module.driver.rzt.uart.callback" value="uart0_cb_stdio"/>
       <property id="module.driver.rzt.uart.rxi_ipl" value="board.icu.common.irq.priority12"/>
       <property id="module.driver.rzt.uart.txi_ipl" value="board.icu.common.irq.priority12"/>
@@ -1781,11 +1781,7 @@
     <config id="config.driver.rzt.ioport">
       <property id="config.driver.rzt.ioport.checking" value="config.driver.rzt.ioport.checking.system"/>
     </config>
-    <config id="config.driver.rzt.usb_pcdc">
-      <property id="config.driver.rzt.usb_pcdc.bulk_in" value="config.driver.rzt.usb_pcdc.bulk_in.pipe1"/>
-      <property id="config.driver.rzt.usb_pcdc.bulk_out" value="config.driver.rzt.usb_pcdc.bulk_out.pipe2"/>
-      <property id="config.driver.rzt.usb_pcdc.int_in" value="config.driver.rzt.usb_pcdc.int_in.pipe6"/>
-    </config>
+    <config id="config.driver.rzt.usb_pcdc"/>
     <config id="config.driver.rzt.usb_pcdc_class"/>
     <config id="config.driver.rzt.sci_uart">
       <property id="config.driver.rzt.sci_uart.param_checking_enable" value="config.driver.rzt.sci_uart.param_checking_enable.bsp"/>
@@ -1890,7 +1886,9 @@
     <symbolicName propertyId="p21_3.symbolic_name" value="ETH0_RXDV"/>
     <symbolicName propertyId="p21_4.symbolic_name" value="GMAC0_MDC"/>
     <symbolicName propertyId="p21_5.symbolic_name" value="GMAC0_MDIO"/>
+    <symbolicName propertyId="p21_6.symbolic_name" value="ETH0_PHYLINK"/>
     <symbolicName propertyId="p21_7.symbolic_name" value="ETH0_REFCLK"/>
+    <symbolicName propertyId="p22_0.symbolic_name" value="PHY0_IRQ11"/>
     <symbolicName propertyId="p22_1.symbolic_name" value="ETH0_TXER"/>
     <symbolicName propertyId="p22_2.symbolic_name" value="ETH0_RXER"/>
     <symbolicName propertyId="p22_3.symbolic_name" value="ETH0_CRS"/>
@@ -1917,11 +1915,14 @@
     <symbolicName propertyId="p26_0.symbolic_name" value="ETH1_RXDV"/>
     <symbolicName propertyId="p26_1.symbolic_name" value="GMAC1_MDC"/>
     <symbolicName propertyId="p26_2.symbolic_name" value="GMAC1_MDIO"/>
+    <symbolicName propertyId="p26_3.symbolic_name" value="ETH1_PHYLINK"/>
     <symbolicName propertyId="p26_4.symbolic_name" value="ETH1_REFCLK"/>
+    <symbolicName propertyId="p26_5.symbolic_name" value="PHY1_IRQ12"/>
     <symbolicName propertyId="p26_6.symbolic_name" value="ETH1_TXER"/>
     <symbolicName propertyId="p26_7.symbolic_name" value="ETH1_RXER"/>
     <symbolicName propertyId="p27_0.symbolic_name" value="ETH1_CRS"/>
     <symbolicName propertyId="p27_1.symbolic_name" value="ETH1_COL"/>
+    <symbolicName propertyId="p27_2.symbolic_name" value="PHY3_IRQ3"/>
     <symbolicName propertyId="p27_4.symbolic_name" value="RXD0"/>
     <symbolicName propertyId="p27_5.symbolic_name" value="TXD0"/>
     <symbolicName propertyId="p29_1.symbolic_name" value="ETH2_TXCLK"/>
@@ -1936,7 +1937,9 @@
     <symbolicName propertyId="p30_2.symbolic_name" value="ETH2_RXD2"/>
     <symbolicName propertyId="p30_3.symbolic_name" value="ETH2_RXD3"/>
     <symbolicName propertyId="p30_4.symbolic_name" value="ETH2_RXDV"/>
+    <symbolicName propertyId="p30_7.symbolic_name" value="ETH2_PHYLINK"/>
     <symbolicName propertyId="p31_0.symbolic_name" value="ETH2_REFCLK"/>
+    <symbolicName propertyId="p31_1.symbolic_name" value="PHY2_IRQ13"/>
     <symbolicName propertyId="p32_2.symbolic_name" value="LED1"/>
     <symbolicName propertyId="p32_3.symbolic_name" value="RSPCK1"/>
     <symbolicName propertyId="p32_4.symbolic_name" value="MOSI1"/>

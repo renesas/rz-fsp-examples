@@ -17,6 +17,10 @@
 #include "freertos_start.h"
 #endif /* (BSP_CFG_RTOS == 2) */
 
+/***********************************************************************************************************************
+ * @addtogroup r_usb_pvnd_ep
+ * @{
+ **********************************************************************************************************************/
 
 #define USB_APL_FS
 
@@ -31,9 +35,9 @@
 #define END_PIPE         (USB_PIPE9 + 1)
 
 #ifdef  USB_APL_FS
-#define USB_APL_MXPS    (64U)
+#define USB_APL_MXPS     (64U)
 #else
-#define USB_APL_MXPS    (512U)
+#define USB_APL_MXPS     (512U)
 #endif
 
 #define USB_VALUE_128    (0x128U)
@@ -45,7 +49,7 @@
 static void buffer_init (void);
 static uint8_t buffer_check (uint16_t buf_type, uint32_t size);
 static void buffer_clear (uint16_t buf_type);
-
+static void handle_error (fsp_err_t err, const char * p_api_name);
 void main_task (void);
 
 /******************************************************************************
@@ -77,8 +81,8 @@ void usb_apl_callback(usb_event_info_t * p_api_event, usb_hdl_t cur_task, usb_on
     (void) usb_state;
     (void) cur_task;
 
-    USB_APL_SND_MSG(USB_APL_MBX, (usb_msg_t *)p_api_event);
-}                                      /* End of function usb_apl_callback */
+    USB_APL_SND_MSG(USB_APL_MBX, (usb_msg_t *) p_api_event);
+} /* End of function usb_apl_callback */
 
 #endif /* (BSP_CFG_RTOS == 2) */
 
@@ -92,6 +96,20 @@ void usb_apl_callback(usb_event_info_t * p_api_event, usb_hdl_t cur_task, usb_on
 #define USB_GET_VENDOR            (0x0200U)
 
 /******************************************************************************
+ * Function Name   : handle_error
+ * Description     : Print the API name and return value if a USB API call failed.
+ * Arguments       : err        : Return value of the USB API call.
+ *                 : p_api_name : Name of the API, for the log message.
+ * Return value    : none
+ ******************************************************************************/
+static void handle_error(fsp_err_t err, const char * p_api_name)
+{
+    if (FSP_SUCCESS != err)
+    {
+        APP_PRINT("%s API failed with err=%d.\r\n", p_api_name, (int) err);
+    }
+}
+/******************************************************************************
  * Function Name: main_task
  * Description  : Main routine or task for peripheral vendor class application.
  * Return Value : None.
@@ -103,10 +121,10 @@ void main_task(void)
 #endif
     usb_status_t     event;
     usb_event_info_t event_info;
-    volatile uint8_t bulk_out_pipe = 0; /* Bulk Out Pipe        */
-    volatile uint8_t bulk_in_pipe  = 0; /* Bulk In  Pipe        */
-    volatile uint8_t int_out_pipe  = 0; /* Interrupt Out Pipe   */
-    volatile uint8_t int_in_pipe   = 0; /* Interrupt In  Pipe   */
+    volatile uint8_t bulk_out_pipe = 0; /* Bulk Out Pipe */
+    volatile uint8_t bulk_in_pipe  = 0; /* Bulk In Pipe */
+    volatile uint8_t int_out_pipe  = 0; /* Interrupt Out Pipe */
+    volatile uint8_t int_in_pipe   = 0; /* Interrupt In Pipe */
 
     uint16_t   buf_type       = 0;
     uint8_t    pipe           = 0;
@@ -115,8 +133,10 @@ void main_task(void)
     uint16_t   used_pipe      = 0;
     usb_pipe_t pipe_info;
     uint8_t    check_res = 0;
+    fsp_err_t err;
 
-    g_usb_on_usb.open(&g_basic0_ctrl, &g_basic0_cfg);
+    err = g_usb_on_usb.open(&g_basic0_ctrl, &g_basic0_cfg);
+    handle_error(err, "open");
 
     while (1)
     {
@@ -125,7 +145,8 @@ void main_task(void)
         event_info = *p_mess;
         event      = event_info.event;
 #else                                  /* (BSP_CFG_RTOS == 2) */
-        g_usb_on_usb.eventGet(&event_info, &event);
+        err = g_usb_on_usb.eventGet(&event_info, &event);
+        handle_error(err, "eventGet");
 #endif  /* (BSP_CFG_RTOS == 2) */
         switch (event)
         {
@@ -140,15 +161,17 @@ void main_task(void)
 
                 APP_PRINT("\r\n[USB PVND] Device configured by the USB host.\r\n");
 
-                g_usb_on_usb.usedPipesGet(&g_basic0_ctrl, &used_pipe, USB_CLASS_PVND);
+                err = g_usb_on_usb.usedPipesGet(&g_basic0_ctrl, &used_pipe, USB_CLASS_PVND);
+                handle_error(err, "usedPipesGet");
                 for (pipe = START_PIPE; pipe < END_PIPE; pipe++)
                 {
                     if ((used_pipe & (1 << pipe)) != 0)
                     {
-                        g_usb_on_usb.pipeInfoGet(&g_basic0_ctrl, &pipe_info, pipe);
+                        err = g_usb_on_usb.pipeInfoGet(&g_basic0_ctrl, &pipe_info, pipe);
+                        handle_error(err, "pipeInfoGet");
                         if (USB_EP_DIR_IN != (pipe_info.endpoint & USB_EP_DIR_IN))
                         {
-                            /* OUT transfer. */
+                            /* OUT transfer */
                             if (USB_TRANSFER_TYPE_BULK == pipe_info.transfer_type)
                             {
                                 buf_type      = BUF_BULK;
@@ -162,7 +185,7 @@ void main_task(void)
                         }
                         else
                         {
-                            /* IN transfer. */
+                            /* IN transfer */
                             if (USB_TRANSFER_TYPE_BULK == pipe_info.transfer_type)
                             {
                                 buf_type     = BUF_BULK;
@@ -176,11 +199,13 @@ void main_task(void)
                         }
                     }
                 }
-
-                APP_PRINT(
-                        "[USB PVND] Bulk OUT=%u, Bulk IN=%u, Interrupt OUT=%u, Interrupt IN=%u.\r\n",
-                        (unsigned int) bulk_out_pipe, (unsigned int) bulk_in_pipe,
-                        (unsigned int) int_out_pipe, (unsigned int) int_in_pipe);
+                uint8_t bulk_out = bulk_out_pipe;
+                uint8_t bulk_in  = bulk_in_pipe;
+                uint8_t int_out  = int_out_pipe;
+                uint8_t int_in   = int_in_pipe;
+                APP_PRINT("[USB PVND] Bulk OUT=%u, Bulk IN=%u, Interrupt OUT=%u, Interrupt IN=%u.\r\n",
+                          (unsigned int) bulk_out, (unsigned int) bulk_in,
+                          (unsigned int) int_out, (unsigned int) int_in);
 
                 break;
             }
@@ -243,7 +268,8 @@ void main_task(void)
 
                     if (check_res != 2)
                     {
-                        g_usb_on_usb.pipeWrite(&g_basic0_ctrl, &g_buf[buf_type][0], event_info.data_size, pipe);
+                        err = g_usb_on_usb.pipeWrite(&g_basic0_ctrl, &g_buf[buf_type][0], event_info.data_size, pipe);
+                        handle_error(err, "pipeWrite (read data)");
                     }
                 }
                 else
@@ -285,25 +311,21 @@ void main_task(void)
                     buffer_clear(buf_type);
                     if (BUF_BULK == buf_type)
                     {
-                        g_usb_on_usb.pipeRead(&g_basic0_ctrl, &g_buf[buf_type][0], BUF_SIZE, pipe);
+                        err = g_usb_on_usb.pipeRead(&g_basic0_ctrl, &g_buf[buf_type][0], BUF_SIZE, pipe);
+                        handle_error(err, "pipeRead (bulk)");
                     }
                     else
                     {
-                        g_usb_on_usb.pipeRead(&g_basic0_ctrl, &g_buf[buf_type][0], INT_TR_SIZE, pipe);
+                        err = g_usb_on_usb.pipeRead(&g_basic0_ctrl, &g_buf[buf_type][0], INT_TR_SIZE, pipe);
+                        handle_error(err, "pipeRead (interrupt)");
                     }
 
                 }
                 else
                 {
                     is_zlp[buf_type] = 1;
-                    if (BUF_BULK == buf_type)
-                    {
-                        g_usb_on_usb.pipeWrite(&g_basic0_ctrl, 0, 0, event_info.pipe); /* Send ZLP */
-                    }
-                    else
-                    {
-                        g_usb_on_usb.pipeWrite(&g_basic0_ctrl, 0, 0, event_info.pipe); /* Send ZLP */
-                    }
+                    err = g_usb_on_usb.pipeWrite(&g_basic0_ctrl, 0, 0, event_info.pipe); /* Send ZLP */
+                    handle_error(err, "pipeWrite (ZLP)");
                 }
 
                 break;
@@ -313,16 +335,19 @@ void main_task(void)
             {
                 if (USB_SET_VENDOR_NO_DATA == (event_info.setup.request_type & USB_BREQUEST))
                 {
-                    g_usb_on_usb.periControlStatusSet(&g_basic0_ctrl, USB_SETUP_STATUS_ACK);
+                    err = g_usb_on_usb.periControlStatusSet(&g_basic0_ctrl, USB_SETUP_STATUS_ACK);
+                    handle_error(err, "periControlStatusSet");
                 }
                 else if (USB_SET_VENDOR == (event_info.setup.request_type & USB_BREQUEST))
                 {
                     request_length = event_info.setup.request_length;
-                    g_usb_on_usb.periControlDataGet(&g_basic0_ctrl, &g_request_buf[0], request_length);
+                    err = g_usb_on_usb.periControlDataGet(&g_basic0_ctrl, &g_request_buf[0], request_length);
+                    handle_error(err, "periControlDataGet");
                 }
                 else if (USB_GET_VENDOR == (event_info.setup.request_type & USB_BREQUEST))
                 {
-                    g_usb_on_usb.periControlDataSet(&g_basic0_ctrl, &g_request_buf[0], request_length);
+                    err = g_usb_on_usb.periControlDataSet(&g_basic0_ctrl, &g_request_buf[0], request_length);
+                    handle_error(err, "periControlDataSet");
                 }
                 else
                 {
@@ -332,18 +357,17 @@ void main_task(void)
 
                 break;
             }
-
             case USB_STATUS_REQUEST_COMPLETE:
             {
                 if (USB_GET_VENDOR == (event_info.setup.request_type & USB_BREQUEST))
                 {
-                    g_usb_on_usb.pipeRead(&g_basic0_ctrl, &g_buf[BUF_BULK][0], BUF_SIZE, bulk_out_pipe);
-                    g_usb_on_usb.pipeRead(&g_basic0_ctrl, &g_buf[BUF_INT][0], INT_TR_SIZE, int_out_pipe);
+                    err = g_usb_on_usb.pipeRead(&g_basic0_ctrl, &g_buf[BUF_BULK][0], BUF_SIZE, bulk_out_pipe);
+                    handle_error(err, "pipeRead (bulk OUT)");
+                    err = g_usb_on_usb.pipeRead(&g_basic0_ctrl, &g_buf[BUF_INT][0], INT_TR_SIZE, int_out_pipe);
+                    handle_error(err, "pipeRead (interrupt OUT)");
                 }
-
                 break;
             }
-
             case USB_STATUS_DETACH:
             {
                 APP_PRINT("\r\n[USB PVND] USB host detached.\r\n");
@@ -351,7 +375,6 @@ void main_task(void)
                 g_interrupt_receive_confirmed = false;
                 break;
             }
-
             default:
             {
                 break;
@@ -386,7 +409,6 @@ static void buffer_init(void)
  End of function buffer_init
  ******************************************************************************/
 
-
 /******************************************************************************
  * Function Name   : buffer_check
  * Description     : Verify the buffer.
@@ -416,7 +438,6 @@ static uint8_t buffer_check(uint16_t buf_type, uint32_t size)
 /******************************************************************************
  End of function buffer_check
  ******************************************************************************/
-
 
 /******************************************************************************
  * Function Name   : buffer_clear
@@ -518,8 +539,12 @@ usb_er_t usb_apl_snd_msg(uint8_t id, usb_msg_t * mess)
 /******************************************************************************
  * End of function usb_apl_snd_msg
  ******************************************************************************/
-#endif                                 /* #if (BSP_CFG_RTOS == 2) */
+#endif /* #if (BSP_CFG_RTOS == 2) */
 
 /******************************************************************************
- * End  Of File
+ * @} (end addtogroup r_usb_pvnd_ep)
+ ******************************************************************************/
+
+/******************************************************************************
+ * End of file
  ******************************************************************************/

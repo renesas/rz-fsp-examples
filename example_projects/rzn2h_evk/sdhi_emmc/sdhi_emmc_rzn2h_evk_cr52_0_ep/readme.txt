@@ -30,7 +30,6 @@
     - Miscellaneous
       : USB Micro-B cable (for J-Link OB)
       : USB Mini-B cable (for serial communication)
-      : IAR I-jet (for debugging in IAR EWARM)
       : USB Type-C cable supporting power delivery(PD) and 15V/3A DC (for power supply)
       : AC adapter for USB supporting 15V/3A
 
@@ -60,7 +59,7 @@
       JP23     : 5-6 short
 
 5. Hardware Connections:
-    (1) Connect the CN26 port on evaluation board to the PC using USB Micro-B cable for debugging.
+    (1) Connect the CN26 port on evaluation board to the PC using USB Micro-B cable for J-Link OB debugging.
     (2) Connect the CN27 port on evaluation board to the PC using USB Mini-B cable for serial terminal
         communication (Tera Term).
     (3) Connect the CN13 port on evaluation board to a power source using a USB Type-C cable for board
@@ -82,7 +81,7 @@
 
     - EWARM environment
 
-    1. Connect ICE and start EWARM.
+    1. Connect J-Link OB on the board (CN26) to the PC using a USB Micro-B cable and start EWARM.
 
     2. Open the sample project "sdhi_emmc_rzn2h_evk_cr52_0_ep.eww".
 
@@ -94,13 +93,13 @@
         Argument           : "--compiler IAR configuration.xml"
         Initial Directory  : "$PROJ_DIR$"
 
-      - Specify the absolute installation path of [rase.exe] in "RASC_EXE_PATH" in [buildinfo.ipcf].
+      - Specify the absolute installation path of [rasc.exe] in "RASC_EXE_PATH" in [buildinfo.ipcf].
 
     4. Generate the code in the Smart Configurator.
 
     5. Select the "Rebuild All" item from the "Project" menu to rebuild the project.
 
-    6. While the board and I-jet are connected, click on the "Download and debug" button in the "Project" toolbar.
+    6. While the board and J-Link OB are connected, click on the "Download and debug" button in the "Project" toolbar.
        The program will break at the first code in "main".
 
     7. Press the "Go" button again to execute the program.
@@ -108,7 +107,7 @@
 
     - e²studio environment
 
-    1. Connect ICE and start e²studio.
+    1. Connect J-Link OB (CN26 USB Micro-B) and start e²studio.
 
     2. Import the sample project.
       - Select "File" -> "Import" -> General "Existing Projects into Workspace" from e²studio toolbar.

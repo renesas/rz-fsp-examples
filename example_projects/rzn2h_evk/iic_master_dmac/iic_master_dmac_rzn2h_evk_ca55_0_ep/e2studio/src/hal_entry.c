@@ -22,7 +22,7 @@ void handle_error (fsp_err_t error);
 void hal_entry (void);
 void i2c_master_callback (i2c_master_callback_args_t * p_args);
 
-/* Common with slave side. 4byte. If less than 3 bytes, switch to CPU transfer */
+/* Common with slave side. 4 bytes. If less than 3 bytes, switch to CPU transfer */
 #define I2C_BUFFER_SIZE_BYTES         (4U)
 #define I2C_TRANSACTION_BUSY_DELAY    (1000U)
 
@@ -37,9 +37,6 @@ i2c_master_event_t g_i2c_callback_event;
 void hal_entry(void)
 {
     fsp_err_t err;
-
-    /* Enable interrupt. */
-    __enable_irq();
 
     fsp_pack_version_t version = {RESET_VALUE};
 
@@ -93,11 +90,11 @@ void hal_entry(void)
     err = R_IIC_MASTER_Write(&g_i2c_master0_ctrl, &g_i2c_tx_buffer[0], I2C_BUFFER_SIZE_BYTES, false);
     handle_error(err);
 
-    /* Since there is nothing else to do, block until Callback triggers*/
+    /* Since there is nothing else to do, block until Callback triggers */
     while ((I2C_MASTER_EVENT_TX_COMPLETE != g_i2c_callback_event) && timeout_ms)
     {
         R_BSP_SoftwareDelay(1U, BSP_DELAY_UNITS_MILLISECONDS);
-        timeout_ms--;;
+        timeout_ms--;
     }
 
     /* If there is no change in the callback event, communication will fail. */
@@ -123,7 +120,7 @@ void hal_entry(void)
     while ((I2C_MASTER_EVENT_RX_COMPLETE != g_i2c_callback_event) && timeout_ms)
     {
         R_BSP_SoftwareDelay(1U, BSP_DELAY_UNITS_MILLISECONDS);
-        timeout_ms--;;
+        timeout_ms--;
     }
 
     /* If there is no change in the callback event, communication will fail. */
@@ -235,7 +232,7 @@ void R_BSP_WarmStart(bsp_warm_start_event_t event)
 
        /* Initialize the DDR settings. */
        bsp_ddr_init();
- #endif
+  #endif
 #endif
 
         if (NULL != g_bsp_pin_cfg.p_extend)

@@ -8,17 +8,6 @@
     If you connect a Keyboard or Mouse device to Evaluation board(CN7),
     the HHID application receives the Key code or Mouse data from the HID device and outputs the data on the terminal.
 
-    Set the serial port as follows.
-        Port            :   When connected to a PC via a USB serial port, you will see two COM ports.
-                            Connect to the smaller numbered COM port of the two ports.
-                            If no characters are output to the terminal when the program is running,
-                            try connecting the other COM.
-        Baud rate       : 115200
-        Data            : 8bit
-        Parity          : None
-        Stop            : 1bit
-        Flow control    : none
-
 2. Software Requirements:
     Renesas Flexible Software Package (FSP): Version 4.3.0
     e2 studio: Version 2026-10
@@ -40,7 +29,6 @@
     -   Miscellaneous
         : USB Micro-B cable (for J-Link OB)
         : USB Mini-B cable (for serial communication)
-        : IAR I-jet (for debugging in IAR EWARM)
         : USB Type-C cable supporting power delivery(PD) and 15V/3A DC (for power supply)
         : AC adapter for USB supporting 15V/3A
 
@@ -77,11 +65,11 @@
         DSW16.4 : ON
 
 5. Hardware Connections:
-    -   Debugger Connection and Power Supply
-        For connection details, refer to Getting Started with Flexible Software Package (Document No. R01AN6434).
-    -   Serial Terminal Communication
-        Connect the CN27 port on the board to the PC using a USB Mini-B cable for serial terminal communication.
-    -   USB connection between the board(CN7) and the mouse device
+    (1) Connect the CN13 port on evaluation board to a 15V3A power source using a USB Type-C cable for board power supply.
+    (2) Connect the CN26 port on evaluation board to the PC using micro-USB cable for debugging.
+    (3) Connect the CN27 port on evaluation board to the PC using Mini-USB cable for serial terminal communication.
+    (4) Slide the power switch SW1 "POWER_SW" to the ON side to turn on the power supply.
+    (5) Connect the CN7 USB port on evaluation board to the mouse device.
 
 6. Verifying Operations:
     The details of the operation flow are shown below.
@@ -129,7 +117,7 @@
 
     -   EWARM environment
 
-    1.  Connect ICE and start EWARM.
+    1.  Connect J-Link OB (CN26 USB Micro-B cable) and start EWARM.
 
     2.  Select [File]-[Open Workspace] from the EWARM menu,
         and open "usb_hhid_rzn2h_evk_ca55_0_ep.eww" in the project folder.
@@ -142,43 +130,45 @@
         Argument            : "--compiler IAR configuration.xml"
         Initial Directory   : "$PROJ_DIR$"
 
-        -   Specify the absolute installation path of [rase.exe] in "RASC_EXE_PATH" in [buildinfo.ipcf].
+        -   Specify the absolute installation path of [rasc.exe] in "RASC_EXE_PATH" in [buildinfo.ipcf].
 
-    4.  Select [Project]-[Rebuild All] from the EWARM menu.
+    4. Generate the code in the Smart Configurator.
 
-    5.  Select [Project]-[Download and Debug] from the EWARM menu.
+    5. Select the "Rebuild All" item from the "Project" menu to rebuild the project.
 
-    6.  Select [Debug]-[Go] from the EWARM menu to run the program.
+    6. While the board and J-Link OB are connected, click on the "Download and debug" button in the "Project" toolbar.
+       The program will break at the first code in "main".
+
+    7. Press the "Go" button again to execute the program.
+       Initial settings of cores and registers in SSLB and the sample application program will be run.
 
     -   e²studio environment
 
-    1.  Connect ICE and start e²studio.
+    1. Connect J-Link OB (CN26 USB Micro-B cable) to the PC and start e²studio.
 
-    2.  Import the sample project.
-        -   Select "File" -> "Import" -> General "Existing Projects into Workspace" from e²studio toolbar.
-        -   Check the "select root directory" and select usb_hhid_rzn2h_evk_ca55_0_ep and push "Finish".
+    2. Import the sample project.
+      - Select "File" -> "Import" -> General "Existing Projects into Workspace" from e²studio toolbar.
+      - Check the "select root directory" and select usb_hhid_rzn2h_evk_ca55_0_ep and push "Finish".
 
-    3.  Generate the code in the Smart Configurator.
-        Click "Generate Project Content" under "configuration.xml".
+    3. Generate the code in the Smart Configurator.
+       Click "Generate Project Content" under "configuration.xml".
 
-    4.  Right click the "usb_hhid_rzn2h_evk_ca55_0_ep" node and select [Build Project] to build the project.
+    4. Select the "Build All" item from the "Project" menu to rebuild the project.
 
-    5.  Right click the "usb_hhid_rzn2h_evk_ca55_0_ep" node in the [Project Explorer] view
-        and select the [Debug As] → [Renesas GDB Hardware Debugging] menu.
+    5. While the board and J-Link OB are connected, in [Project Explorer] view,
+       right click the node of the project to be debugged and select [Debug As]->[Renesas DBG Hardware Debugging] menu.
 
-    6.  Click "Yes" in the "Proceed with launch?" window.
+    6. The program will break at "system_init();"in startup_core.c file.
+       Press the "Resume" button.
 
-    7.  Click "Switch" in the "Confirm Perspective Switch" window.
-
-    8.  The program will break at "system_init();"in startup_core.c of "usb_hhid_rzn2h_evk_ca55_0_ep".
-        Press the "Resume" button.
-
-    9.  The program will break at "hal_entry();"in main.c of "usb_hhid_rzn2h_evk_ca55_0_ep".
-        Press the "Resume" button.
+    7. Press the "Resume" button again to execute the application program.
 
 Note:
 1.  Set the configuration of Terminal Emulator (Tera Term) as follows:
-    Port: is COM port provided by the RZ board.
+    Port: When connected to a PC via a USB serial port, you will see two COM ports.
+          Connect to the smaller numbered COM port of the two ports.
+          If no characters are output to the terminal when the program is running,
+          try connecting the other COM.
     Speed: 115200 bps
     Data: 8 bit
     Parity: none

@@ -28,7 +28,6 @@
 
     - Miscellaneous
       : USB Micro-B cable (for J-Link OB)
-      : IAR I-jet (for debugging in IAR EWARM)
       : USB Type-C cable supporting power delivery(PD) and 15V/3A DC (for power supply)
       : AC adapter for USB supporting 15V/3A
 
@@ -38,8 +37,9 @@
       DSW3.2   : OFF
       DSW3.3   : ON
 
-    - CPU0 ATCM wait cycle = 1 wait cycle
+    - CPU0/CPU1 ATCM wait cycle = 1 wait cycle
       DSW3.4   : OFF
+      DSW3.5   : OFF
 
     - Reception of UART data for USB-to-serial conversion
       DSW9.1   : ON
@@ -79,7 +79,7 @@
 
     - EWARM environment
 
-    1. Connect ICE and start EWARM.
+    1. Connect J-Link OB (CN26 USB Micro-B) and start EWARM.
 
     2. Select [File]-[Open Workspace] from the EWARM menu,
        and open "cgc_rzn2h_evk_ca55_0_ep.eww" in the project folder.
@@ -92,7 +92,7 @@
         Argument           : "--compiler IAR configuration.xml"
         Initial Directory  : "$PROJ_DIR$"
 
-      - Specify the absolute installation path of [rase.exe] in "RASC_EXE_PATH" in [buildinfo.ipcf].
+      - Specify the absolute installation path of [rasc.exe] in "RASC_EXE_PATH" in [buildinfo.ipcf].
 
     4. Select [Project]-[Rebuild All] from the EWARM menu.
 
@@ -102,7 +102,7 @@
 
     - e²studio environment
 
-    1. Connect ICE and start e²studio.
+    1. Connect J-Link OB (CN26 USB Micro-B) and start e²studio.
 
     2. Import the sample project.
       - Select "File" -> "Import" -> General "Existing Projects into Workspace" from e²studio toolbar.

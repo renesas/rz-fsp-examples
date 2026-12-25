@@ -100,7 +100,7 @@
 
     -   EWARM environment
 
-    1.  Connect ICE and start EWARM.
+    1.  Connect IAR I-jet to the J20 (JTAG) connector on RSK board and start EWARM.
 
     2.  Open the sample project "mtu3_phase_count_rzn2l_rsk_ep.eww".
 
@@ -126,7 +126,7 @@
 
     -   e²studio environment
 
-    1.  Connect ICE and start e²studio.
+    1.  Connect the J10 port (J-Link OB) on RSK board and start e²studio.
 
     2.  Import the sample project.
         -   Select "File" -> "Import" -> General "Existing Projects into Workspace" from e²studio toolbar.
@@ -137,7 +137,7 @@
 
     4.  Select the "Build All" item from the "Project" menu to rebuild the project.
 
-    5.  While the board and J-LINK are connected, in [Project Explorer] view,
+    5.  While the board and J-Link OB are connected, in [Project Explorer] view,
         right click the node of the project to be debugged and select
         [Debug As]->[Renesas GDB Hardware Debugging] menu.
 

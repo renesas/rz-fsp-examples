@@ -27,7 +27,6 @@
 
     - Miscellaneous
       : USB Micro-B cable (for J-Link OB)
-      : IAR I-jet (for debugging in IAR EWARM)
       : USB Type-C cable supporting power delivery(PD) and 15V/3A DC (for power supply)
       : AC adapter for USB supporting 15V/3A
 
@@ -90,7 +89,8 @@
 
     - EWARM environment
 
-    1. Connect ICE and start EWARM.
+    1. Connect the CN26 port on the evaluation board to the PC using a USB Micro-B cable (J-Link OB)
+       and start EWARM.
 
     2. Select [File]-[Open Workspace] from the EWARM menu,
        and open "iic_master_dmac_rzn2h_evk_ca55_0_ep.eww" in the project folder.
@@ -103,7 +103,7 @@
         Argument           : "--compiler IAR configuration.xml"
         Initial Directory  : "$PROJ_DIR$"
 
-      - Specify the absolute installation path of [rase.exe] in "RASC_EXE_PATH" in [buildinfo.ipcf].
+      - Specify the absolute installation path of [rasc.exe] in "RASC_EXE_PATH" in [buildinfo.ipcf].
 
     4. Select [Project]-[Rebuild All] from the EWARM menu.
 
@@ -111,15 +111,10 @@
 
     6. Select [Debug]-[Go] from the EWARM menu to run the program.
 
-    7. Select [I-jet]-[Memory Configuration] from the EWARM menu.
-    8. Select [New] under "Used ranges" from the Memory Configuration .
-    9. Set the "Start address" and "End address" in "Memory range" from Edit Memory Range as follows.
-          Start address : 0x10200000
-          End address : 0x103FFFFF
 
     - e²studio environment
 
-    1. Connect ICE and start e²studio.
+    1. Connect J-Link OB (CN26 USB Micro-B) and start e²studio.
 
     2. Import the sample project.
       - Select "File" -> "Import" -> General "Existing Projects into Workspace" from e²studio toolbar.
@@ -152,6 +147,4 @@ Note:
    Stop bits: 1 bit
    Flow control: none
 
-2. To check memory with EWARM, set it as follows.
-
-3. Since this sample program executes RAM, it is prohibited to press the "Reset" button during debugging.
+2. Since this sample program executes RAM, it is prohibited to press the "Reset" button during debugging.

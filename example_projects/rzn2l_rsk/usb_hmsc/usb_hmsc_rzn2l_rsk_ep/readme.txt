@@ -30,6 +30,7 @@
     - Miscellaneous
       : USB Micro-B cable (for J-Link OB)
       : USB Mini-B cable (for serial communication)
+      : USB flash memory
       : IAR I-jet (for debugging in IAR EWARM)
       : USB Type-C cable supporting 5VDC (for power supply)
       : AC adapter for USB supporting 5VDC
@@ -41,12 +42,20 @@
       SW4.2 : OFF
       SW4.3 : ON
 
+    - Jumper Setting
+      J9 : Jumper 1-2 short (When using IAR I-jet, EWARM environment)
+           Jumper 1-2 open  (When using J-Link OB, e²studio environment)
+
 5. Hardware Connections:
-    (1) Connect the J10 port on RSK board to the PC using USB Micro-B cable for debugging.
-    (2) Connect the CN16 port on RSK board to the PC using USB Mini-B cable for serial terminal
+    (1) Connect IAR I-jet to the J20 (JTAG) connector on RSK board and to the PC for debugging
+        (EWARM environment).
+    (2) Connect the J10 port on RSK board to the PC using USB Micro-B cable for debugging with J-Link OB
+        (e²studio environment).
+    (3) Connect the CN16 port on RSK board to the PC using USB Mini-B cable for serial terminal
         communication (Tera Term).
-    (3) Connect the CN5 port on RSK board to a power source using a USB Type-C cable for board
+    (4) Connect the CN5 port on RSK board to a power source using a USB Type-C cable for board
         power supply.
+    (5) Connect the USB flash memory to the USB Host port (CN10).
 
 6. Verifying Operations:
     The details of the operation flow are shown below.
@@ -117,33 +126,32 @@
 
     - EWARM environment
 
-    1. Connect ICE and start EWARM.
+    1. Connect IAR I-jet to the J20 (JTAG) connector on RSK board and start EWARM.
 
-    2. Open the sample project "usb_hmsc_rzn2l_rsk_ep.eww".
+    2. Select [File]-[Open Workspace] from the EWARM menu,
+       and open "usb_hmsc_rzn2l_rsk_ep.eww" in the project folder.
 
     3. Start the Smart Configurator from [Tools].
        - The Smart Configurator must be registered in advance under [Tools]-[Configure Tools].
 
-         Menu Text          : "FSP Smart Configurator"
-         Command            : "$RASC_EXE_PATH$"
-         Argument           : "--compiler IAR configuration.xml"
-         Initial Directory  : "$PROJ_DIR$"
+         Menu Text           : "FSP Smart Configurator"
+         Command             : "$RASC_EXE_PATH$"
+         Argument            : "--compiler IAR configuration.xml"
+         Initial Directory   : "$PROJ_DIR$"
 
-       - Specify the absolute installation path of [rase.exe] in "RASC_EXE_PATH" in [buildinfo.ipcf].
+       - Specify the absolute installation path of [rasc.exe] in "RASC_EXE_PATH" in [buildinfo.ipcf].
 
-    4. Generate the code in the Smart Configurator.
+    4. Click "Generate Project Content" in the Smart Configurator to generate the code.
 
-    5. Select the "Rebuild All" item from the "Project" menu to rebuild the project.
+    5. Select [Project]-[Rebuild All] from the EWARM menu.
 
-    6. While the board and I-jet are connected, click on the "Download and debug" button in the "Project" toolbar.
-       The program will break at the first code in "main".
+    6. Select [Project]-[Download and Debug] from the EWARM menu.
 
-    7. Press the "Go" button again to execute the program.
-       Initial settings of cores and registers in SSLB and the sample application program will be run.
+    7. Select [Debug]-[Go] from the EWARM menu to run the program.
 
     - e²studio environment
 
-    1. Connect ICE and start e²studio.
+    1. Connect the J10 port (J-Link OB) on RSK board and start e²studio.
 
     2. Import the sample project.
        - Select "File" -> "Import" -> General "Existing Projects into Workspace" from e²studio toolbar.
@@ -154,7 +162,7 @@
 
     4. Select the "Build All" item from the "Project" menu to rebuild the project.
 
-    5. While the board and J-LINK are connected, in [Project Explorer] view,
+    5. While the board and J-Link OB are connected, in [Project Explorer] view,
        right click the node of the project to be debugged and select [Debug As]->[Renesas DBG Hardware Debugging] menu.
 
     6. Click "Switch" in the "Confirm Perspective Switch" window.
@@ -177,7 +185,8 @@ Note:
 
 2. In the sample program, the configuration setting [BSP]->[RZN2L]->[Heap size (bytes)] is set to "0x2000".
 
-3. After building the project, the build completes normally, but there are times when warning
+3. (e²studio environment only)
+   After building the project, the build completes normally, but there are times when warning
    markers such as "Cannot resolve symbol '****'" do not disappear.
    In that case, there is no problem in debugging as it is.
    If you want to remove the warning mark, after right-clicking "usb_hmsc_rzn2l_rsk_ep" in

@@ -446,15 +446,6 @@ SECTIONS
     {
         _noncache_start = .;
 
-        /* Place the noncache variables. */
-        . = ALIGN(8);
-        _data_noncache_start = .;
-        *(.bss._SEGGER_RTT)
-        *(.bss._acDownBuffer)
-        *(.bss._acUpBuffer)
-        KEEP(*(.data_noncache*))
-        _data_noncache_end = .;
-
         /* Place the noncache variables to be used in DMAC_LINK_MODE. */
         . = ALIGN(8);
         _dmac_link_mode_start = .;
@@ -469,6 +460,21 @@ SECTIONS
 
         _noncache_end = .;
     } > NONCACHE
+    
+    .bss_noncache (NOLOAD) :
+    {
+      _bss_noncache_start = .;
+    
+      /* Collect all non-cacheable BSS-style symbols (including legacy section names) */
+      *(.bss_noncache*)
+      *(.bss._SEGGER_RTT)
+      *(.bss._acDownBuffer)
+      *(.bss._acUpBuffer)
+    
+      . = ALIGN(8);
+      _bss_noncache_end = .;
+    } > NONCACHE
+
 
     /* Place the variables in the user program that do not have initial values. */
     .bss (NOLOAD) :

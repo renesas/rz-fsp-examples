@@ -31,12 +31,10 @@ extern uint8_t app_check_data ();
 
 #define MODULE_NAME     "r_usb_pvnd"
 
-#define FSP_VERSION     "4.3.0"
-
 #define BANNER_INFO     "\r\n************************************************************************"\
                         "\r\n*   Renesas FSP Example Project for "MODULE_NAME" Module                  *"\
-                        "\r\n*   Example Project Version "EP_VERSION"                                      *"\
-                        "\r\n*   Flex Software Pack Version "FSP_VERSION"                                   *"\
+                        "\r\n*   Example Project Version %s                                      *"\
+                        "\r\n*   Flex Software Pack Version %d.%d.%d                                   *"\
                         "\r\n************************************************************************"\
                         "\r\nRefer to readme.txt file for more details on Example Project and"\
                         "\r\nFSP User's Manual for more information about "MODULE_NAME" driver\r\n"

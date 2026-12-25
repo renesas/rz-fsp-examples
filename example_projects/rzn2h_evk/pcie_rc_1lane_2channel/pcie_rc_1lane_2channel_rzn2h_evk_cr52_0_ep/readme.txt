@@ -40,9 +40,8 @@
       : RAM execution
 
     - Miscellaneous
-      : USB Micro-B cable (for J-Link OB)
+      : USB Micro-B cable (CN26, for J-Link OB debugging)
       : USB Mini-B cable (for serial communication)
-      : IAR I-jet (for debugging in IAR EWARM)
       : USB Type-C cable supporting power delivery(PD) and 15V/3A DC (for power supply)
       : AC adapter for USB supporting 15V/3A
       : PCIe x1 or x4 cable
@@ -64,7 +63,7 @@
       DSW9.3   : ON
       DSW9.4   : OFF
 
-    - RZN2H Evaluation board 1 (EVB1) ... [pcie_rc_1lane_2channel_rzn2h_evk_cr52_0_ep]
+    - RZN2H Evaluation board 1 (EVK1) ... [pcie_rc_1lane_2channel_rzn2h_evk_cr52_0_ep]
       * Root Complex (Link Mode: 1Lane/2Channel)
       DSW4.1   : ON
       DSW4.2   : ON
@@ -83,7 +82,7 @@
       DSW9.7   : OFF
       DSW9.8   : ON
 
-    - RZN2H Evaluation board 2 (EVB2) ... [pcie_ep_1lane_2channel_rzn2h_evk_cr52_0_ep]
+    - RZN2H Evaluation board 2 (EVK2) ... [pcie_ep_1lane_2channel_rzn2h_evk_cr52_0_ep]
       * Endpoint (Link Mode: 1Lane/2Channel)
       DSW4.1   : OFF
       DSW4.2   : OFF
@@ -108,7 +107,7 @@
         Note : Prepare the counterpart board.
 
         Example of connection
-        |     | EVB1 | EVB2 | cable   |
+        |     | EVK1 | EVK2 | cable   |
         | --- | ---- | ---- | ------- |
         | 1   | CN11 | CN11 | PCIe x4 |
         | 2   | CN11 | CN11 | PCIe x1 |
@@ -260,10 +259,10 @@
 
     - EWARM environment
 
-    1. Connect ICE and start EWARM.
+    1. Connect J-Link OB (CN26 USB Micro-B cable) to the PC and start EWARM.
 
-    2. Open the sample project "pcie_rc_1lane_2channel_rzn2h_evk_cr52_0_ep.eww"(or
-       pcie_ep_1lane_2channel_rzn2h_evk_cr52_0_ep.eww).
+    2. Select [File]-[Open Workspace] from the EWARM menu,
+       and open "pcie_rc_1lane_2channel_rzn2h_evk_cr52_0_ep.eww" in the iar folder.
 
     3. Start the Smart Configurator from [Tools].
       - The Smart Configurator must be registered in advance under [Tools]-[Configure Tools].
@@ -273,21 +272,20 @@
         Argument           : "--compiler IAR configuration.xml"
         Initial Directory  : "$PROJ_DIR$"
 
-      - Specify the absolute installation path of [rase.exe] in "RASC_EXE_PATH" in [buildinfo.ipcf].
+      - Specify the absolute installation path of [rasc.exe] in "RASC_EXE_PATH" in [buildinfo.ipcf].
 
     4. Generate the code in the Smart Configurator.
 
-    5. Select the "Rebuild All" item from the "Project" menu to rebuild the project.
+    5. Select [Project]-[Rebuild All] from the EWARM menu to rebuild the project.
 
-    6. While the board and I-jet are connected, click on the "Download and debug" button in the "Project" toolbar.
-       The program will break at the first code in "main".
+    6. While the board and J-Link OB (CN26) are connected, select [Project]-[Download and Debug]
+       from the EWARM menu. The program will break at the first code in "main".
 
-    7. Press the "Go" button again to execute the program.
-       Initial settings of cores and registers in SSLB and the sample application program will be run.
+    7. Select [Debug]-[Go] from the EWARM menu to run the program.
 
     - e²studio environment
 
-    1. Connect ICE and start e²studio.
+    1. Connect J-Link OB (CN26 USB Micro-B) and start e²studio.
 
     2. Import the sample project.
       - Select "File" -> "Import" -> General "Existing Projects into Workspace" from e²studio toolbar.

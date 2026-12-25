@@ -13,7 +13,7 @@
     *1: ChipErase is a time-consuming process, so it is commented out when the program is provided.
         How to use Chip Erase
          (1). Comment out the Sector Erase process.
-         (2). Uncomment the Chip Erase process
+         (2). Uncomment the Chip Erase process.
 
 2. Software Requirements:
     Renesas Flexible Software Package (FSP): Version 4.3.0
@@ -35,7 +35,6 @@
 
     - Miscellaneous
       : USB Micro-B cable (for J-Link OB)
-      : IAR I-jet (for debugging in IAR EWARM)
       : USB Type-C cable supporting power delivery(PD) and 15V/3A DC (for power supply)
       : AC adapter for USB supporting 15V/3A
 
@@ -93,30 +92,32 @@
 
     - EWARM environment
 
-    1. Connect ICE and start EWARM.
+    1. Connect J-Link OB (CN26 USB Micro-B cable) to the PC and start EWARM.
 
-    2. Select [File]-[Open Workspace] from the EWARM menu,
-       and open "xspi_ospi_rzn2h_evk_ca55_0_ep.eww" in the project folder.
+    2. Open the sample project "xspi_ospi_rzn2h_evk_ca55_0_ep.eww".
 
     3. Start the Smart Configurator from [Tools].
       - The Smart Configurator must be registered in advance under [Tools]-[Configure Tools].
-
         Menu Text          : "FSP Smart Configurator"
         Command            : "$RASC_EXE_PATH$"
         Argument           : "--compiler IAR configuration.xml"
         Initial Directory  : "$PROJ_DIR$"
 
-      - Specify the absolute installation path of [rase.exe] in "RASC_EXE_PATH" in [buildinfo.ipcf].
+      - Specify the absolute installation path of [rasc.exe] in "RASC_EXE_PATH" in [buildinfo.ipcf].
 
-    4. Select [Project]-[Rebuild All] from the EWARM menu.
+    4. Generate the code in the Smart Configurator.
 
-    5. Select [Project]-[Download and Debug] from the EWARM menu.
+    5. Select the "Rebuild All" item from the "Project" menu to rebuild the project.
 
-    6. Select [Debug]-[Go] from the EWARM menu to run the program.
+    6. While the board and J-Link OB are connected, click on the "Download and debug" button in the "Project" toolbar.
+       The program will break at the first code in "main".
+
+    7. Press the "Go" button again to execute the program.
+       Initial settings of cores and registers in SSLB and the sample application program will be run.
 
     - e²studio environment
 
-    1. Connect ICE and start e²studio.
+    1. Connect J-Link OB (CN26 USB Micro-B cable) to the PC and start e²studio.
 
     2. Import the sample project.
       - Select "File" -> "Import" -> General "Existing Projects into Workspace" from e²studio toolbar.
@@ -125,20 +126,15 @@
     3. Generate the code in the Smart Configurator.
        Click "Generate Project Content" under "configuration.xml".
 
-    4. Right click the "xspi_ospi_rzn2h_evk_ca55_0_ep" node and select [Build Project] to build the project.
+    4. Select the "Build All" item from the "Project" menu to rebuild the project.
 
-    5. Right click the "xspi_ospi_rzn2h_evk_ca55_0_ep" node in the [Project Explorer] view
-       and select the [Debug As] → [Renesas GDB Hardware Debugging] menu.
+    5. While the board and J-Link OB are connected, in [Project Explorer] view,
+       right click the node of the project to be debugged and select [Debug As]->[Renesas DBG Hardware Debugging] menu.
 
-    6. Click "Yes" in the "Proceed with launch?" window.
-
-    7. Click "Switch" in the "Confirm Perspective Switch" window.
-
-    8. The program will break at "system_init();"in startup_core.c of "xspi_ospi_rzn2h_evk_ca55_0_ep".
+    6. The program will break at "system_init();"in startup_core.c file.
        Press the "Resume" button.
 
-    9. The program will break at "hal_entry();"in main.c of "xspi_ospi_rzn2h_evk_ca55_0_ep".
-       Press the "Resume" button.
+    7. Press the "Resume" button again to execute the application program.
 
 Note:
 1. Set the configuration of Terminal Emulator (Tera Term) as follows:

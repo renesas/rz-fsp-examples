@@ -10,7 +10,6 @@
 
 #include "common_utils.h"
 #include <r_usb_basic.h>
-#include "r_usb_bitdefine.h"
 #include "r_usb_typedef.h"
 
 #define USB_APL_FS
@@ -33,14 +32,14 @@
 #define USB_APL_MXPS    (512U)
 #endif
 
-#define USB_VALUE_128    (0x128U)
+#define USB_VALUE_128    (128U)
 #define USB_VALUE_FF     (0xFFU)
 
 /******************************************************************************
  * Private global variables and functions
  ******************************************************************************/
 static void buffer_init (void);
-static void buffer_check (uint16_t buf_type, uint32_t size);
+static uint8_t buffer_check (uint16_t buf_type, uint32_t size);
 static void buffer_clear (uint16_t buf_type);
 
 void main_task (void);
@@ -74,12 +73,10 @@ void usb_apl_callback(usb_event_info_t * p_api_event, usb_hdl_t cur_task, usb_on
     (void) usb_state;
     (void) cur_task;
 
-    USB_APL_SND_MSG(USB_APL_MBX, (usb_msg_t *) p_api_event);
+    USB_APL_SND_MSG(USB_APL_MBX, (usb_msg_t *)p_api_event);
 }                                      /* End of function usb_apl_callback */
 
 #endif /* (BSP_CFG_RTOS == 2) */
-
-/*! [USB-Minimal] */
 
 /******************************************************************************
  * Macro definitions
@@ -102,10 +99,10 @@ void main_task(void)
 #endif
     usb_status_t     event;
     usb_event_info_t event_info;
-    volatile uint8_t          bulk_out_pipe = 0; /* Bulk Out Pipe        */
-    volatile uint8_t          bulk_in_pipe  = 0; /* Bulk In  Pipe        */
-    volatile uint8_t          int_out_pipe  = 0; /* Interrupt Out Pipe   */
-    volatile uint8_t          int_in_pipe   = 0; /* Interrupt In  Pipe   */
+    uint8_t bulk_out_pipe = 0; /* Bulk Out Pipe        */
+    uint8_t bulk_in_pipe  = 0; /* Bulk In  Pipe        */
+    uint8_t int_out_pipe  = 0; /* Interrupt Out Pipe   */
+    uint8_t int_in_pipe   = 0; /* Interrupt In  Pipe   */
 
     uint16_t   buf_type       = 0;
     uint8_t    pipe           = 0;
@@ -113,6 +110,7 @@ void main_task(void)
     uint32_t   request_length = 0;
     uint16_t   used_pipe      = 0;
     usb_pipe_t pipe_info;
+    uint8_t    check_res = 0;
 
     g_usb_on_usb.open(&g_basic0_ctrl, &g_basic0_cfg);
 
@@ -175,8 +173,7 @@ void main_task(void)
                     }
                 }
 
-                APP_PRINT(
-                        "[USB PVND] Bulk OUT=%u, Bulk IN=%u, Interrupt OUT=%u, Interrupt IN=%u.\r\n",
+                APP_PRINT("[USB PVND] Bulk OUT=%u, Bulk IN=%u, Interrupt OUT=%u, Interrupt IN=%u.\r\n",
                         (unsigned int) bulk_out_pipe, (unsigned int) bulk_in_pipe,
                         (unsigned int) int_out_pipe, (unsigned int) int_in_pipe);
 
@@ -203,8 +200,7 @@ void main_task(void)
                     }
                     else
                     {
-                        APP_PRINT(
-                                "[ERROR] USB PVND read completed on an unexpected pipe: %u.\r\n",
+                        APP_PRINT("\r\n[ERROR] USB PVND read completed on an unexpected pipe: %u.\r\n",
                                 (unsigned int) event_info.pipe);
 
                         while (1)
@@ -217,33 +213,37 @@ void main_task(void)
                      * buffer_check() returns only when the received pattern is valid.
                      * Print each successful transfer type once to avoid flooding the console.
                      */
-                    buffer_check(buf_type, event_info.data_size);
-
-                    if ((BUF_BULK == buf_type) && (false == g_bulk_receive_confirmed))
+                    check_res = buffer_check(buf_type, event_info.data_size);
+                    if (check_res != 0)
                     {
-                        APP_PRINT(
-                                "[PASS] USB PVND bulk data received and verified: %lu bytes.\r\n",
-                                (unsigned long) event_info.data_size);
-                        g_bulk_receive_confirmed = true;
-                    }
-                    else if ((BUF_INT == buf_type) && (false == g_interrupt_receive_confirmed))
-                    {
-                        APP_PRINT(
-                                "[PASS] USB PVND interrupt data received and verified: %lu bytes.\r\n",
-                                (unsigned long) event_info.data_size);
-                        g_interrupt_receive_confirmed = true;
+                        APP_PRINT("\r\n[ERROR] USB PVND data verification failed.\r\n");
                     }
                     else
                     {
-                        /* The transfer type has already been reported. */
-                        ;
-                    }
+                        if ((BUF_BULK == buf_type) && (false == g_bulk_receive_confirmed))
+                        {
+                            APP_PRINT("[PASS] USB PVND bulk data received and verified: %lu bytes.\r\n",
+                                    (unsigned long) event_info.data_size);
+                            g_bulk_receive_confirmed = true;
+                        }
+                        else if ((BUF_INT == buf_type) && (false == g_interrupt_receive_confirmed))
+                        {
+                            APP_PRINT("[PASS] USB PVND interrupt data received and verified: %lu bytes.\r\n",
+                                    (unsigned long) event_info.data_size);
+                            g_interrupt_receive_confirmed = true;
+                        }
+                        else
+                        {
+                            /* The transfer type has already been reported. */
+                            ;
+                        }
 
-                    g_usb_on_usb.pipeWrite(&g_basic0_ctrl, &g_buf[buf_type][0], event_info.data_size, pipe);
+                        g_usb_on_usb.pipeWrite(&g_basic0_ctrl, &g_buf[buf_type][0], event_info.data_size, pipe);
+                    }
                 }
                 else
                 {
-                    APP_PRINT("[ERROR] USB PVND read transfer failed.\r\n");
+                    APP_PRINT("\r\n[ERROR] USB PVND read transfer failed.\r\n");
                 }
 
                 break;
@@ -313,6 +313,12 @@ void main_task(void)
                 else if (USB_SET_VENDOR == (event_info.setup.request_type & USB_BREQUEST))
                 {
                     request_length = event_info.setup.request_length;
+                    if (request_length > sizeof(g_request_buf))
+                    {
+                        request_length = sizeof(g_request_buf);
+                        APP_PRINT("\r\n[ERROR] USB PVND status request length exceeded buffer size: %lu.\r\n",
+                                (unsigned long) request_length);
+                    }
                     g_usb_on_usb.periControlDataGet(&g_basic0_ctrl, &g_request_buf[0], request_length);
                 }
                 else if (USB_GET_VENDOR == (event_info.setup.request_type & USB_BREQUEST))
@@ -386,9 +392,10 @@ static void buffer_init(void)
  * Function Name   : buffer_check
  * Description     : Verify the buffer.
  * Arguments       : buf_type : buffer number
- * Return value    : None
+ * Return value    : 0 - OK
+ *                 : 1 - NG
  ******************************************************************************/
-static void buffer_check(uint16_t buf_type, uint32_t size)
+static uint8_t buffer_check(uint16_t buf_type, uint32_t size)
 {
     uint16_t i;
 
@@ -396,15 +403,11 @@ static void buffer_check(uint16_t buf_type, uint32_t size)
     {
         if ((uint8_t) (i & USB_VALUE_FF) != g_buf[buf_type][i])
         {
-            APP_PRINT("[ERROR] USB PVND data verification failed at byte %u.\r\n",
-                      (unsigned int) i);
-
-            while (1)
-            {
-                ;
-            }
+            APP_PRINT("\r\n[ERROR] USB PVND data verification failed at byte %u.\r\n", (unsigned int) i);
+            return 1;
         }
     }
+    return 0;
 }
 /******************************************************************************
  End of function buffer_check
@@ -513,8 +516,6 @@ usb_er_t usb_apl_snd_msg(uint8_t id, usb_msg_t * mess)
  ******************************************************************************/
 #endif                                 /* #if (BSP_CFG_RTOS == 2) */
 
-/*! [USB-Minimal] */
-
 /******************************************************************************
- * End  Of File
+ * End Of File
  ******************************************************************************/

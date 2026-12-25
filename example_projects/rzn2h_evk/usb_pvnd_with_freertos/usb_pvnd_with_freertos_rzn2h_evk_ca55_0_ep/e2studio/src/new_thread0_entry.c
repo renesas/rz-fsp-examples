@@ -11,6 +11,11 @@
 #include "new_thread0.h"
 #include "common_utils.h"
 
+/***********************************************************************************************************************
+ * @addtogroup r_usb_pvnd_ep
+ * @{
+ **********************************************************************************************************************/
+
 void usb_create_apl_task (void);
 void main_task (void);
 
@@ -24,8 +29,14 @@ void new_thread0_entry(void *pvParameters)
 {
     FSP_PARAMETER_NOT_USED (pvParameters);
 
+    fsp_pack_version_t version = {RESET_VALUE};
+
+    /* Get the FSP version */
+    R_FSP_VersionGet(&version);
+
     /* Example project information printed on the console */
-    APP_PRINT(BANNER_INFO);
+    APP_PRINT(BANNER_INFO, EP_VERSION,
+            version.version_id_b.major, version.version_id_b.minor, version.version_id_b.patch);
 
     /* Print the EP information on the Tera Term */
     APP_PRINT("\r\nExample Project Overview\r\n");
@@ -42,3 +53,7 @@ void new_thread0_entry(void *pvParameters)
 /******************************************************************************
  End of function new_thread0_entry
  *****************************************************************************/
+
+/******************************************************************************
+ * @} (end addtogroup r_usb_pvnd_ep)
+ ******************************************************************************/

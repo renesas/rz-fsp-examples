@@ -28,7 +28,6 @@
     -   Miscellaneous
         : USB Micro-B cable (for J-Link OB)
         : USB Mini-B cable (for serial communication)
-        : IAR I-jet (for debugging in IAR EWARM)
         : USB Type-C cable supporting power delivery(PD) and 15V/3A DC (for power supply)
         : AC adapter for USB supporting 15V/3A
 
@@ -98,7 +97,8 @@
 
     -   EWARM environment
 
-    1.  Connect ICE and start EWARM.
+    1.  Connect the CN26 port on the evaluation board to the PC using a USB Micro-B cable (J-Link OB)
+        and start EWARM.
 
     2.  Select [File]-[Open Workspace] from the EWARM menu,
         and open "spi_rzn2h_evk_ca55_0_ep.eww" in the project folder.
@@ -121,7 +121,7 @@
 
     -   e²studio environment
 
-    1.  Connect ICE and start e²studio.
+    1.  Connect J-Link OB (CN26 USB Micro-B) and start e²studio.
 
     2.  Import the sample project.
         -   Select "File" -> "Import" -> General "Existing Projects into Workspace" from e²studio toolbar.

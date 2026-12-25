@@ -37,7 +37,6 @@
     -   Miscellaneous
         : USB Micro-B cable (for J-Link OB)
         : USB Mini-B cable (for serial communication)
-        : IAR I-jet (for debugging in IAR EWARM)
         : USB Type-C cable supporting power delivery(PD) and 15V/3A DC (for power supply)
         : AC adapter for USB supporting 15V/3A
 
@@ -60,7 +59,9 @@
 
 5. Hardware Connections:
     -   Debugger Connection and Power Supply
-        For connection details, refer to Getting Started with Flexible Software Package (Document No. R01AN6434).
+        Connect the CN26 port on the board to the PC using a USB Micro-B cable for J-Link OB debugging.
+        For power supply and further connection details, refer to Getting Started with Flexible Software Package
+        (Document No. R01AN6434).
     -   Serial Terminal Communication
         Connect the CN27 port on the board to the PC using a USB Mini-B cable for serial terminal communication.
 
@@ -83,7 +84,7 @@
 
     -   EWARM environment
 
-    1.  Connect ICE and start EWARM.
+    1.  Connect the CN26 port on the board to the PC using a USB Micro-B cable (J-Link OB) and start EWARM.
 
     2.  Select [File]-[Open Workspace] from the EWARM menu,
         and open "tsu_rzn2h_evk_ca55_0_ep.eww" in the project folder.
@@ -98,15 +99,18 @@
     
         -   Specify the absolute installation path of [rasc.exe] in "RASC_EXE_PATH" in [buildinfo.ipcf].
 
-    4.  Select [Project]-[Rebuild All] from the EWARM menu.
+    4.  Generate the code in the Smart Configurator.
 
-    5.  Select [Project]-[Download and Debug] from the EWARM menu.
+    5.  Select [Project]-[Rebuild All] from the EWARM menu.
 
-    6.  Select [Debug]-[Go] from the EWARM menu to run the program.
+    6.  While the board and J-Link OB (CN26) are connected, select [Project]-[Download and Debug]
+        from the EWARM menu.
+
+    7.  Select [Debug]-[Go] from the EWARM menu to run the program.
 
     -   e²studio environment
 
-    1. Connect ICE and start e²studio.
+    1. Connect J-Link OB (CN26 USB Micro-B) and start e²studio.
 
     2.  Import the sample project.
         -   Select "File" -> "Import" -> General "Existing Projects into Workspace" from e²studio toolbar.

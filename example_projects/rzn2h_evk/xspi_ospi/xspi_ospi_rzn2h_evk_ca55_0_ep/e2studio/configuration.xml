@@ -1791,7 +1791,7 @@
     </config>
     <config id="config.bsp.rzn">
       <property id="config.bsp.common.vcc" value="3300"/>
-      <property id="config.bsp.common.checking" value="config.bsp.common.checking.disabled"/>
+      <property id="config.bsp.common.checking" value="config.bsp.common.checking.enabled"/>
       <property id="config.bsp.common.assert" value="config.bsp.common.assert.none"/>
       <property id="config.bsp.common.error_log" value="config.bsp.common.error_log.none"/>
       <property id="config.bsp.common.soft_reset" value="config.bsp.common.soft_reset.disabled"/>
@@ -2088,6 +2088,7 @@
       <property id="module.driver.rzn.uart.rs485.de_polarity" value="module.driver.rzn.uart.rs485.de_polarity.high"/>
       <property id="module.driver.rzn.uart.rs485.de_assertion_time" value="1"/>
       <property id="module.driver.rzn.uart.rs485.de_negation_time" value="1"/>
+      <property id="module.driver.rzn.uart.tei_synchronization_delay_cycles" value="0"/>
       <property id="module.driver.rzn.uart.callback" value="uart0_cb_stdio"/>
       <property id="module.driver.rzn.uart.rxi_ipl" value="board.icu.common.irq.priority12"/>
       <property id="module.driver.rzn.uart.txi_ipl" value="board.icu.common.irq.priority12"/>

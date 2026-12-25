@@ -25,7 +25,6 @@ extern void usb_hmsc_baremetal_example (void);
  **********************************************************************************************************************/
 void hal_entry(void)
 {
-    __enable_irq();
     usb_hmsc_baremetal_example();
 
     while (1)

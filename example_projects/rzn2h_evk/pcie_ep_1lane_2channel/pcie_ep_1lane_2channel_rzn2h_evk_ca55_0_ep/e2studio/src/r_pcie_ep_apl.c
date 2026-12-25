@@ -72,8 +72,6 @@ void PCIe_ep_function_test(void)
     fsp_err_t err = R_SCI_UART_Open(&g_uart0_ctrl, &g_uart0_cfg);
     handle_error(err);
 
-    __enable_irq();
-
     fsp_pack_version_t version = {RESET_VALUE};
 
     /* Get the FSP version */

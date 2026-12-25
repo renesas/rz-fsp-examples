@@ -40,9 +40,6 @@ void hal_entry(void)
 {
     fsp_err_t err = FSP_SUCCESS;
 
-    /* Enable interrupt. */
-    __enable_irq();
-
     fsp_pack_version_t version = {RESET_VALUE};
 
     /* Get the FSP version */

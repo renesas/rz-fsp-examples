@@ -20,6 +20,8 @@
 2. Software Requirements:
     Renesas Flexible Software Package (FSP): Version 4.3.0
     e2 studio: Version 2026-10
+    FSP Smart Configurator: Version 2026-10
+    IAR: Version 9.60.3
     GCC ARM A-Profile (AArch64 bare-metal): Version 13.2 rel1
     Terminal Console Application: Tera Term or a similar application
 
@@ -78,6 +80,8 @@
 
 6. Limitations:
     When using J-link OB on the EVK board to debug on e2 studio, the number of cores for multi-core debugging is limited to 5 cores.
+    When using J-Link OB on the EVK board to debug on IAR EWARM, the number of simultaneous multicore debug sessions is limited to 5.
+    Since this project has 6 cores, IAR EWARM debugging must be done in 2 groups (see section 3).
 
 Note:
 1. To debug project on IDE, should import all projects and build projects in the following order:
@@ -88,7 +92,7 @@ Note:
     [5] bsp_multi_rzn2h_evk_cr52_0_ep
     [6] bsp_multi_rzn2h_evk_cr52_1_ep
 
-2. Follow steps 1 to 3 to start debugging the project and run the example project in the following order:
+2. e2studio environment: Follow steps 1 to 3 to start debugging the project and run the example project in the following order:
     [1] bsp_multi_rzn2h_evk_ca55_0_ep
     [2] bsp_multi_rzn2h_evk_ca55_1_ep
     [3] bsp_multi_rzn2h_evk_ca55_2_ep
@@ -106,7 +110,63 @@ Note:
 
     Step 3. Press the "Resume" button again to execute the application program.
 
-3. Set the configuration of Terminal Emulator (Tera Term) as follows:
+3. IAR EWARM environment:
+    Since this project has 6 cores, debugging must be done in 2 groups, as described below:
+    - Group A: CA55 cluster (4 cores: ca55_0, ca55_1, ca55_2, ca55_3).
+    - Group B: CA55 primary + CR52 pair (3 cores: ca55_0, cr52_0, cr52_1).
+
+    Required project settings before debugging (all 6 projects already have these applied):
+    -   Debugger > Setup: "Run to" is unchecked for all 6 projects (required for multicore debugging; debugging
+        must stop at "system_init" in "startup_core.c", not jump directly to "main").
+    -   Debugger > Setup > Reset strategy: "Software" for all secondary projects (ca55_1, ca55_2, ca55_3,
+        cr52_0, cr52_1). The primary project of each group (whichever project you start debugging from) may
+        use either Hardware or Software; this does not affect the result.
+    -   bsp_multi_rzn2h_evk_cr52_1_ep only:
+        - Debugger > Setup: "Use macro file(s)" is checked, with "$PROJ_DIR$\script\initialization_TCM.mac"
+          added (clears ATCM/BTCM to 0 before download).
+        - Debugger > Extra Options: "--macro_param cpu1_enable=1" is added to the command line options.
+        These 2 settings are required only for CR52 CPU1 and are already configured in the committed project.
+
+    Group A - CA55 cluster (4 cores: ca55_0, ca55_1, ca55_2, ca55_3):
+    1.  Open "bsp_multi_rzn2h_evk_ca55_0_ep.eww" (primary project for both groups) in IAR EWARM. Close any
+        other bsp_multi workspace that may be opened.
+    2.  Click Project > Options > Debugger > Multicore.
+        Set Asymmetric multicore to "Advanced", Session configuration:
+        "$PROJ_DIR$\multicore_setup_ca55_group.xml"
+    3.  Click Project > Rebuild All.
+    4.  Click Project > Download and Debug.
+        - The debug session windows for all secondary projects (ca55_1, ca55_2, ca55_3) open automatically
+          at this point, each on its own tab.
+    5.  On the ca55_0 tab, click Go (this runs ca55_0 up to "hal_entry").
+    6.  Switch to the ca55_1 tab and click Go. Repeat for ca55_2 and ca55_3.
+        - Each core toggles its own LED independently once running (see the CMT/LED table in section 1).
+
+    Group B - CA55 primary + CR52 pair (3 cores: ca55_0, cr52_0, cr52_1):
+    1.  Open "bsp_multi_rzn2h_evk_ca55_0_ep.eww" (primary project for both groups) in IAR EWARM. Close any
+        other bsp_multi workspace that may be opened.
+    2.  Click Project > Options > Debugger > Multicore.
+        Set Asymmetric multicore to "Advanced", Session configuration:
+        "$PROJ_DIR$\multicore_setup_cr52_group.xml"
+    3.  Click Project > Rebuild All.
+    4.  Click Project > Download and Debug.
+        - The debug session windows for the secondary projects (cr52_0, cr52_1) open automatically at this
+          point, each on its own tab.
+    5.  On the ca55_0 tab, click Go (this runs ca55_0 up to "hal_entry").
+    6.  Switch to the cr52_0 tab and click Go, then the cr52_1 tab and click Go.
+        - Each core toggles its own LED independently once running.
+
+    Exiting a session: stopping the debugger on any one project (primary or secondary) automatically stops
+    all other projects in that group.
+
+4. Re-debugging after a code change (IAR EWARM):
+    1.  Click Project > Options > Debugger > Multicore and set Asymmetric multicore to "Disabled".
+    2.  Rebuild each of the 3 or 4 projects involved, in the same order used to create them
+        (ca55_0 -> ca55_1 -> ca55_2 -> ca55_3 -> cr52_0 -> cr52_1).
+    3.  Re-enable Asymmetric multicore ("Advanced" + the same session configuration file) on ca55_0 and repeat
+        the Group A or Group B debug steps above. Do not build a single project out of this order while
+        Asymmetric multicore is enabled.
+
+5. Set the configuration of Terminal Emulator (Tera Term) as follows:
     Port: is COM port provided by the RZ board.
     Speed: 115200 bps
     Data: 8 bit

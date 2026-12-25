@@ -287,7 +287,7 @@ Figure 5.3 main function flowchart
    - Command: `$RASC_EXE_PATH$`
    - Argument: `--compiler IAR configuration.xml`
    - Initial Directory: `$PROJ_DIR$`
-   - Specify the absolute installation path of [rase.exe] in `RASC_EXE_PATH` in [buildinfo.ipcf].
+   - Specify the absolute installation path of [rasc.exe] in `RASC_EXE_PATH` in [buildinfo.ipcf].
 4. Generate the code in the Smart Configurator.
 5. Select [Project] - [Rebuild All] from the EWARM menu to build the project.
 

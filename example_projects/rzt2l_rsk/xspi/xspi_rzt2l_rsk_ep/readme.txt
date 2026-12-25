@@ -8,7 +8,7 @@
     At start-up, open the xSPI HyperBus instance, and dumps key register settings for sanity check.
     A memory-mapped test writes/reads pattern data across the HyperRAM range while checking for AHB bus errors and DS timeouts.
     The demo then issues manual-command reads of Device ID Registers and Configuration registers, converting from big-endian before printing.
-    The xSPI clock and overall pass/fail status are displayed on the RTT Viewer.
+    The xSPI clock and overall pass/fail status are displayed on the J-Link RTT Viewer.
 
 2. Software Requirements:
     Renesas Flexible Software Package (FSP): Version 4.3.0

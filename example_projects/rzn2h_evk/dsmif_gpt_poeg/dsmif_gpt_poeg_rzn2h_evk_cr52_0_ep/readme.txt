@@ -59,7 +59,6 @@
     -   Miscellaneous
         : USB Micro-B cable (for J-Link OB)
         : USB Mini-B cable (for serial communication)
-        : IAR I-jet (for debugging in IAR EWARM)
         : USB Type-C cable supporting power delivery(PD) and 15V/3A DC (for power supply)
         : AC adapter for USB supporting 15V/3A
 
@@ -90,10 +89,10 @@
         DSW9.8  : OFF
 
 5. Hardware Connections:
-    -   Debugger Connection and Power Supply
-        For connection details, refer to Getting Started with Flexible Software Package (Document No. R01AN6434).
-    -   Serial Terminal Communication
-        Connect the CN27 port on the board to the PC using a USB Mini-B cable for serial terminal communication.
+    (1) Connect the CN13 port on evaluation board to a 15V3A power source using a USB Type-C cable for board power supply.
+    (2) Connect the CN26 port on evaluation board to the PC using a USB Micro-B cable for J-Link OB debugging.
+    (3) Connect the CN27 port on evaluation board to the PC using a USB Mini-B cable for serial terminal communication (Tera Term).
+    (4) Slide the power switch SW1 "POWER_SW" to the ON side to turn on the power supply.
     -   GPT complementary PWM output pins (CN49)
         CN49-15 : GTIOC01_0A (P01_2)
         CN49-16 : GTIOC01_0B (P01_3)
@@ -138,7 +137,7 @@
 
     -   EWARM environment
 
-    1.  Connect ICE and start EWARM.
+    1.  Connect the CN26 port on the board to the PC using a USB Micro-B cable (J-Link OB) and start EWARM.
 
     2.  Open the sample project "dsmif_gpt_poeg_rzn2h_evk_cr52_0_ep.eww".
 
@@ -156,14 +155,14 @@
 
     5.  Select the "Rebuild All" item from the "Project" menu to rebuild the project.
 
-    6.  While the board and I-jet are connected, select [Project] - [Download and Debug].
+    6.  While the board and J-Link OB (CN26) are connected, select [Project] - [Download and Debug].
         The program will break at "main();" in main.c.
 
     7.  Select [Debug] - [Go] to execute the application program.
 
     -   e²studio environment
 
-    1.  Connect ICE and start e²studio.
+    1.  Connect J-Link OB (CN26 USB Micro-B) and start e²studio.
 
     2.  Import the sample project.
         -   Select "File" -> "Import" -> General "Existing Projects into Workspace" from e²studio toolbar.

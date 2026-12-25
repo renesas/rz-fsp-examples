@@ -20,6 +20,8 @@
 2. Software Requirements:
     Renesas Flexible Software Package (FSP): Version 4.3.0
     e2 studio: Version 2026-10
+    FSP Smart Configurator: Version 2026-10
+    IAR: Version 9.60.3
     GCC ARM Embedded Toolchain: Version 13.3.1.arm-13-24
 
 3. Hardware Requirements:
@@ -85,7 +87,7 @@ Note:
     [5] bsp_multi_rzn2h_evk_cr52_0_ep
     [6] bsp_multi_rzn2h_evk_cr52_1_ep
 
-2. Follow steps 1 to 3 to start debugging the project and run the example project in the following order:
+2. e2studio environment: Follow steps 1 to 3 to start debugging the project and run the example project in the following order:
     [1] bsp_multi_rzn2h_evk_ca55_0_ep
     [2] bsp_multi_rzn2h_evk_ca55_1_ep
     [3] bsp_multi_rzn2h_evk_ca55_2_ep
@@ -102,5 +104,3 @@ Note:
         In the project, the program breaks at "hal_entry()" in "main.c".
 
     Step 3. Press the "Resume" button again to execute the application program.
-
-
